@@ -1,0 +1,88 @@
+# =====================================================================
+# SYNTAX RULES FOR SKELETONIZER (Regex Profiles)
+# Format: [Language:Framework] -> KEY: REGEX_OR_VALUE
+#
+# Cada sección define las reglas de extracción para un entorno
+# específico.  Los parsers cargan estas reglas dinámicamente.
+# =====================================================================
+
+# ----- JavaScript -------------------------------------------------
+
+[javascript:vanilla]
+INDICATORS: package.json
+FUNCTION_REGEX: (?:export\s+)?(?:async\s+)?function\s+([a-zA-Z0-9_$]+)\s*\(
+ARROW_FUNCTION_REGEX: (?:export\s+)?(?:const|let|var)\s+([a-zA-Z0-9_$]+)\s*=\s*(?:async\s*)?\(.*?\)\s*=>
+RETURN_TYPE: unknown
+
+[javascript:express]
+INDICATORS: package.json, express
+FUNCTION_REGEX: (?:export\s+)?(?:async\s+)?function\s+([a-zA-Z0-9_$]+)\s*\(
+ARROW_FUNCTION_REGEX: (?:export\s+)?(?:const|let|var)\s+([a-zA-Z0-9_$]+)\s*=\s*(?:async\s*)?\(.*?\)\s*=>
+RETURN_TYPE: unknown
+
+# ----- TypeScript / NestJS ----------------------------------------
+
+[typescript:nestjs]
+INDICATORS: nest-cli.json, @nestjs/core
+FUNCTION_REGEX: (?:public|private|protected)?\s*(?:async\s+)?([a-zA-Z0-9_]+)\s*\(.*?\)\s*(?::\s*([a-zA-Z0-9_<>\[\]\s|,]+))?\s*\{
+RETURN_TYPE: group(2)
+
+# ----- Python -----------------------------------------------------
+
+[python:vanilla]
+INDICATORS: requirements.txt, pyproject.toml, setup.py
+FUNCTION_REGEX: ^\s*(?:async\s+)?def\s+([a-zA-Z0-9_]+)\s*\(.*?\)\s*(?:->\s*([a-zA-Z0-9_\[\], |"']+))?\s*:
+RETURN_TYPE: group(2)
+
+[python:fastapi]
+INDICATORS: fastapi
+FUNCTION_REGEX: @(?:app|router)\.(?:get|post|put|delete|patch)\(.*?\)\s*\n\s*(?:async\s+)?def\s+([a-zA-Z0-9_]+)\s*\(.*?\)\s*(?:->\s*([a-zA-Z0-9_\[\], |"']+))?\s*:
+RETURN_TYPE: group(2)
+
+[python:django]
+INDICATORS: manage.py, django
+FUNCTION_REGEX: ^\s*(?:async\s+)?def\s+([a-zA-Z0-9_]+)\s*\(.*?\)\s*(?:->\s*([a-zA-Z0-9_\[\], |"']+))?\s*:
+RETURN_TYPE: group(2)
+
+# ----- Rust -------------------------------------------------------
+
+[rust:vanilla]
+INDICATORS: Cargo.toml
+FUNCTION_REGEX: (?:pub(?:\s*\([^)]*\))?\s+)?(?:async\s+)?fn\s+([a-zA-Z0-9_]+)\s*(?:<[^>]*>)?\s*\(.*?\)\s*(?:->\s*([a-zA-Z0-9_<>&\[\]\s:,']+))?\s*(?:where\s+[^{]*)?\{
+RETURN_TYPE: group(2)
+
+[rust:actix]
+INDICATORS: Cargo.toml, actix-web
+FUNCTION_REGEX: (?:pub(?:\s*\([^)]*\))?\s+)?(?:async\s+)?fn\s+([a-zA-Z0-9_]+)\s*(?:<[^>]*>)?\s*\(.*?\)\s*(?:->\s*([a-zA-Z0-9_<>&\[\]\s:,']+))?\s*(?:where\s+[^{]*)?\{
+RETURN_TYPE: group(2)
+
+# ----- Java -------------------------------------------------------
+
+[java:vanilla]
+INDICATORS: pom.xml, build.gradle
+FUNCTION_REGEX: (?:(?:public|private|protected)\s+)?(?:static\s+)?(?:final\s+)?([a-zA-Z0-9_<>\[\]]+)\s+([a-zA-Z0-9_]+)\s*\(
+RETURN_TYPE: group(1)
+
+[java:spring]
+INDICATORS: spring-boot-starter
+FUNCTION_REGEX: (?:(?:public|private|protected)\s+)?(?:static\s+)?(?:final\s+)?([a-zA-Z0-9_<>\[\]]+)\s+([a-zA-Z0-9_]+)\s*\(
+RETURN_TYPE: group(1)
+
+# ----- Go ---------------------------------------------------------
+
+[go:vanilla]
+INDICATORS: go.mod
+FUNCTION_REGEX: func\s+(?:\([^\)]+\)\s+)?([a-zA-Z0-9_]+)\s*\(.*?\)\s*(?:\(([^)]+)\)|([a-zA-Z0-9_\*\[\]]+))?\s*\{
+RETURN_TYPE: group(2)
+
+[go:gin]
+INDICATORS: go.mod, gin-gonic/gin
+FUNCTION_REGEX: func\s+(?:\([^\)]+\)\s+)?([a-zA-Z0-9_]+)\s*\(.*?\)\s*(?:\(([^)]+)\)|([a-zA-Z0-9_\*\[\]]+))?\s*\{
+RETURN_TYPE: group(2)
+
+# ----- C# ---------------------------------------------------------
+
+[csharp:vanilla]
+INDICATORS: .csproj
+FUNCTION_REGEX: (?:(?:public|private|protected|internal)\s+)?(?:static\s+)?(?:async\s+)?(?:virtual\s+)?(?:override\s+)?([a-zA-Z0-9_<>\[\]?]+)\s+([a-zA-Z0-9_]+)\s*\(
+RETURN_TYPE: group(1)

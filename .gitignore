@@ -1,0 +1,36 @@
+# Code Skeletonizer - .gitignore
+
+# Output files
+project_skeleton.json
+self_skeleton.json
+*.json
+
+# Test fixtures and temporary directories
+test_fixtures/
+scratch/
+
+# Python caching and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# IDE and Editor directories
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# OS specific files
+.DS_Store
+Thumbs.db
