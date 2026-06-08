@@ -1,0 +1,79 @@
+{
+  "project_root": "sample_express_project",
+  "detected_environment": {
+    "language": "JavaScript",
+    "framework": "Express",
+    "version": "4.18.2"
+  },
+  "folder_structure": {
+    "src": {
+      "utils": {
+        "helpers.js": null
+      },
+      "index.js": null
+    },
+    "package.json": null
+  },
+  "skeleton": [
+    {
+      "file": "src/index.js",
+      "functions": [
+        {
+          "name": "logRequest",
+          "return_type": "unknown",
+          "line": 10
+        },
+        {
+          "name": "getAllUsers",
+          "return_type": "unknown",
+          "line": 16
+        },
+        {
+          "name": "getUserById",
+          "return_type": "unknown",
+          "line": 21
+        },
+        {
+          "name": "createUser",
+          "return_type": "unknown",
+          "line": 26
+        },
+        {
+          "name": "deleteUser",
+          "return_type": "unknown",
+          "line": 30
+        },
+        {
+          "name": "fetchUsersFromDB",
+          "return_type": "unknown",
+          "line": 39
+        },
+        {
+          "name": "validateInput",
+          "return_type": "unknown",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "file": "src/utils/helpers.js",
+      "functions": [
+        {
+          "name": "formatDate",
+          "return_type": "unknown",
+          "line": 1
+        },
+        {
+          "name": "capitalize",
+          "return_type": "unknown",
+          "line": 5
+        },
+        {
+          "name": "hashPassword",
+          "return_type": "unknown",
+          "line": 9
+        }
+      ]
+    }
+  ]
+}

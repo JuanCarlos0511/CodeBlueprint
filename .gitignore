@@ -3,7 +3,7 @@
 # Output files
 project_skeleton.json
 self_skeleton.json
-*.json
+
 
 # Test fixtures and temporary directories
 test_fixtures/

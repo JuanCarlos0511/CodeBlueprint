@@ -26,7 +26,7 @@ Requiere **Python 3.8 o superior**.
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/tu-usuario/CodeBlueprint.git
+git clone https://github.com/JuanCarlos0511/CodeBlueprint.git
 cd CodeBlueprint
 ```
 

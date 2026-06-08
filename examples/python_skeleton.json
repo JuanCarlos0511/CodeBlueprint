@@ -1,0 +1,89 @@
+{
+  "project_root": "sample_python_project",
+  "detected_environment": {
+    "language": "Python",
+    "framework": "FastAPI",
+    "version": "0.104.1"
+  },
+  "folder_structure": {
+    "src": {
+      "services": {
+        "user_service.py": null
+      }
+    },
+    "main.py": null,
+    "requirements.txt": null
+  },
+  "skeleton": [
+    {
+      "file": "main.py",
+      "functions": [
+        {
+          "name": "health_check",
+          "return_type": "Dict[str, str]",
+          "line": 11
+        },
+        {
+          "name": "list_users",
+          "return_type": "List[Dict]",
+          "line": 17
+        },
+        {
+          "name": "create_user",
+          "return_type": "Dict[str, str]",
+          "line": 23
+        },
+        {
+          "name": "delete_user",
+          "return_type": "Dict[str, bool]",
+          "line": 29
+        },
+        {
+          "name": "startup_event",
+          "return_type": "None",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "file": "src/services/user_service.py",
+      "functions": [
+        {
+          "name": "get_db_connection",
+          "return_type": "str",
+          "line": 18
+        },
+        {
+          "name": "init_database",
+          "return_type": "None",
+          "line": 23
+        },
+        {
+          "name": "validate_email",
+          "return_type": "bool",
+          "line": 28
+        },
+        {
+          "name": "find_all",
+          "return_type": "List[UserModel]",
+          "line": 36
+        },
+        {
+          "name": "find_by_id",
+          "return_type": "Optional[UserModel]",
+          "line": 39
+        },
+        {
+          "name": "create",
+          "return_type": "UserModel",
+          "line": 46
+        },
+        {
+          "name": "delete",
+          "return_type": "bool",
+          "line": 52
+        }
+      ]
+    }
+  ]
+}
