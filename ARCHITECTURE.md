@@ -29,12 +29,15 @@ Aplica el **Strategy Pattern**. El parser elegido ejecuta su método `extract_fu
 ### 5. Ensamblaje (`core/models.py`)
 Toda la información extraída es volcada a Modelos de Datos (`FileNode`, `FunctionModel`, `ProjectSkeleton`) que aseguran una salida estricta y se serializan a JSON puramente mediante `.to_dict()`.
 
+
 ---
 
-## Extractos de Código Clave
+## Código Clave
 
 ### El Contrato Strategy: `BaseParser`
+
 Todos los lenguajes implementan esta interfaz base:
+
 ```python
 class BaseParser(ABC):
     language: str = "unknown"

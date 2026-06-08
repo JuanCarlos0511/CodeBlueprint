@@ -1,4 +1,4 @@
-# Code Skeletonizer 🚀
+# Code Skeletonizer
 
 **Code Skeletonizer** es una herramienta de análisis estático pura en Python (cero dependencias externas) diseñada para extraer la "columna vertebral" estructural de cualquier proyecto de software. 
 
