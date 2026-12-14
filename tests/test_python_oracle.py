@@ -48,10 +48,37 @@ def test_skips_local_functions_and_keeps_conditional_definitions() -> None:
 def test_nested_classes_get_dotted_containers() -> None:
     source = "class A:\n    class B:\n        def m(self): ...\n"
     assert python_symbols(source) == [
-        ExpectedSymbol("class", "A", None, 1),
-        ExpectedSymbol("class", "B", "A", 2),
+        ExpectedSymbol("class", "A", None, 1, "class A"),
+        ExpectedSymbol("class", "B", "A", 2, "class B"),
         ExpectedSymbol("method", "m", "A.B", 3, "m(self)"),
     ]
+
+
+def test_class_attributes_are_fields_without_their_values() -> None:
+    source = textwrap.dedent(
+        """
+        @dataclass
+        class User(Base, metaclass=Meta):
+            id: int
+            tags: list[str] = field(default_factory=list)
+            a, b = 1, 2
+
+            def __init__(self):
+                self.not_a_field = 1
+        """
+    )
+    assert [(s.kind, s.name, s.signature) for s in python_symbols(source)] == [
+        ("class", "User", "class User(Base, metaclass=Meta)"),
+        ("field", "id", "id: int"),
+        ("field", "tags", "tags: list[str]"),
+        ("field", "a", "a"),
+        ("field", "b", "b"),
+        ("method", "__init__", "__init__(self)"),
+    ]
+
+
+def test_module_level_assignments_are_not_symbols() -> None:
+    assert python_symbols("T = TypeVar('T')\nLIMIT: int = 10\n") == []
 
 
 def test_signature_normalisation() -> None:
