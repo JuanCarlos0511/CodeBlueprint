@@ -1,5 +1,54 @@
 [project]
-name = "skeletonizer"
-version = "1.0.0"
-description = "Code Skeletonizer - static analysis tool"
-requires-python = ">=3.8"
+name = "codeblueprint"
+version = "0.0.1"
+description = "Compact repository outlines (structure, symbols, HTTP routes) for AI coding agents."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "JuanCarlos0511" }]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development",
+]
+
+[project.scripts]
+codeblueprint = "codeblueprint.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+# Benchmark-only tooling (token counting). Never a runtime dependency.
+bench = [
+    "tiktoken>=0.14.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.format]
+exclude = ["src/codeblueprint/legacy/**", "**/*.md"]
+
+[tool.ruff.lint.per-file-ignores]
+# v1 regex engine: kept as-is for the baseline and deleted in F1 (see docs/PLAN_V2.md).
+# Only correctness rules apply to it; style/modernisation churn is not worth it.
+"src/codeblueprint/legacy/**" = ["UP", "SIM", "RUF", "B", "E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra", "--strict-markers", "--strict-config"]

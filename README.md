@@ -33,19 +33,19 @@ cd CodeBlueprint
 
 ## Uso Rápido
 
-Para escanear un proyecto, simplemente ejecuta el módulo pasándole la ruta:
+Para escanear un proyecto (requiere [uv](https://docs.astral.sh/uv/)):
 ```bash
-python -m skeletonizer.main --path /ruta/a/tu/proyecto
+uv run codeblueprint scan /ruta/a/tu/proyecto
 ```
 
-Para activar una salida detallada en consola (logging) y definir el nombre del JSON de salida:
+Para activar una salida detallada en consola (logging) y escribir el JSON en un archivo:
 ```bash
-python -m skeletonizer.main --path ./mi_backend --output resumen_backend.json --verbose
+uv run codeblueprint scan ./mi_backend --output resumen_backend.json --verbose
 ```
 
 Para ver todos los parsers registrados y su orden de prioridad:
 ```bash
-python -m skeletonizer.main --list-parsers
+uv run python -m codeblueprint.legacy.main --list-parsers
 ```
 
 ---
