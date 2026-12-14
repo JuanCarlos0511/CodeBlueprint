@@ -11,14 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from benchmarks.goldens import (
-    CALLABLE_KINDS,
-    FIXTURES_DIR,
-    KINDS,
-    Fixture,
-    iter_fixtures,
-    language_of,
-)
+from benchmarks.goldens import FIXTURES_DIR, Fixture, iter_fixtures, language_of
+from codeblueprint.models import KINDS, TYPE_KINDS
 
 FIXTURES = iter_fixtures()
 MANIFESTS = (
@@ -79,19 +73,26 @@ def test_symbols_point_at_their_names(fixture: Fixture) -> None:
             seen.add(key)
 
 
+# Keywords a type's signature may start with (ADR-0004: the kind is normalised,
+# the signature keeps the language's own word).
+TYPE_KEYWORDS = r"(class|interface|type|enum|struct|trait|record)"
+
+
 @pytest.mark.parametrize("fixture", FIXTURES, ids=_ids(FIXTURES))
 def test_signatures_follow_the_rules(fixture: Fixture) -> None:
     for path, expected in fixture.files.items():
         for sym in expected.symbols:
             where = f"{path}:{sym.line} {sym.name}"
-            if sym.kind not in CALLABLE_KINDS:
-                assert sym.signature is None, f"{where}: only callables carry a signature"
-                continue
             sig = sym.signature
-            assert sig, f"{where}: callables need a signature"
-            assert sym.name in sig, where
+            assert sig, f"{where}: every symbol needs a signature"
+            assert re.search(rf"(?<![\w$]){re.escape(sym.name)}(?![\w$])", sig), where
             assert not re.search(r"\s{2,}|\n", sig), f"{where}: whitespace not normalised"
-            assert not re.search(r"[(\[] | [)\]]|,[)\]]|,$", sig), f"{where}: bracket rule"
+            assert not re.search(r"[(\[] | [)\]]|,[)\]]|,$|;$", sig), f"{where}: bracket rule"
+            if sym.kind in TYPE_KINDS:
+                assert re.match(rf"{TYPE_KEYWORDS}\b", sig), f"{where}: type keeps its keyword"
+            if sym.kind == "field":
+                assert sym.container, f"{where}: a field belongs to a type"
+                assert " = " not in sig, f"{where}: fields drop their initializer"
 
 
 @pytest.mark.parametrize("fixture", FIXTURES, ids=_ids(FIXTURES))

@@ -13,8 +13,9 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from benchmarks.goldens import CALLABLE_KINDS, ExpectedSymbol
+from benchmarks.goldens import ExpectedSymbol
 from benchmarks.v1 import Reported
+from codeblueprint.models import CALLABLE_KINDS
 
 LINE_WINDOW = 5
 
