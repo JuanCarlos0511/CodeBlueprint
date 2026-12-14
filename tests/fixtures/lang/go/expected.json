@@ -1,0 +1,34 @@
+{
+  "description": "Go: interfaces, structs, named types, pointer-receiver methods, generics, function-typed parameters and multi-line signatures with named results.",
+  "files": {
+    "server.go": {
+      "language": "go",
+      "symbols": [
+        {"kind": "interface", "name": "Store", "container": null, "line": 13},
+        {"kind": "method", "name": "Get", "container": "Store", "line": 14,
+         "signature": "Get(ctx context.Context, id string) (*User, error)"},
+        {"kind": "method", "name": "Put", "container": "Store", "line": 15,
+         "signature": "Put(ctx context.Context, u *User) error"},
+        {"kind": "class", "name": "User", "container": null, "line": 18},
+        {"kind": "type", "name": "HandlerFunc", "container": null, "line": 23},
+        {"kind": "type", "name": "UserID", "container": null, "line": 25},
+        {"kind": "class", "name": "Server", "container": null, "line": 27},
+        {"kind": "function", "name": "NewServer", "container": null, "line": 32,
+         "signature": "NewServer(store Store) *Server"},
+        {"kind": "method", "name": "Start", "container": "Server", "line": 36,
+         "signature": "Start(ctx context.Context, addr string) error"},
+        {"kind": "method", "name": "Lookup", "container": "Server", "line": 43,
+         "signature": "Lookup(ctx context.Context, id string) (user *User, err error)"},
+        {"kind": "function", "name": "Map", "container": null, "line": 52,
+         "signature": "Map[T, U any](items []T, fn func(T) U) []U"},
+        {"kind": "function", "name": "Retry", "container": null, "line": 60,
+         "signature": "Retry(attempts int, fn func() error) error"},
+        {"kind": "function", "name": "Middleware", "container": null, "line": 70,
+         "signature": "Middleware(next http.Handler) http.Handler"},
+        {"kind": "class", "name": "Stack", "container": null, "line": 76},
+        {"kind": "method", "name": "Push", "container": "Stack", "line": 80,
+         "signature": "Push(v T)"}
+      ]
+    }
+  }
+}
