@@ -8,31 +8,29 @@
     "src/main.tsx": {
       "language": "typescript",
       "symbols": [
-        {"kind": "function", "name": "Dashboard", "container": null, "line": 7,
-         "signature": "Dashboard(): JSX.Element"}
+        {"kind": "function", "name": "Dashboard", "container": null, "line": 7, "signature": "Dashboard(): JSX.Element"}
       ]
     },
     "src/api/client.ts": {
       "language": "typescript",
       "symbols": [
-        {"kind": "interface", "name": "Metric", "container": null, "line": 1},
-        {"kind": "function", "name": "fetchMetrics", "container": null, "line": 8,
-         "signature": "fetchMetrics(): Promise<Metric[]>"},
-        {"kind": "class", "name": "TelemetryClient", "container": null, "line": 16},
-        {"kind": "method", "name": "constructor", "container": "TelemetryClient", "line": 17,
-         "signature": "constructor(private readonly baseUrl: string = BASE_URL)"},
-        {"kind": "method", "name": "send", "container": "TelemetryClient", "line": 19,
-         "signature": "send(event: string, payload: Record<string, unknown> = {}): Promise<void>"}
+        {"kind": "interface", "name": "Metric", "container": null, "line": 1, "signature": "interface Metric"},
+        {"kind": "field", "name": "name", "container": "Metric", "line": 2, "signature": "name: string"},
+        {"kind": "field", "name": "value", "container": "Metric", "line": 3, "signature": "value: number"},
+        {"kind": "function", "name": "fetchMetrics", "container": null, "line": 8, "signature": "fetchMetrics(): Promise<Metric[]>"},
+        {"kind": "class", "name": "TelemetryClient", "container": null, "line": 16, "signature": "class TelemetryClient"},
+        {"kind": "method", "name": "constructor", "container": "TelemetryClient", "line": 17, "signature": "constructor(private readonly baseUrl: string = BASE_URL)"},
+        {"kind": "method", "name": "send", "container": "TelemetryClient", "line": 19, "signature": "send(event: string, payload: Record<string, unknown> = {}): Promise<void>"}
       ]
     },
     "telemetry/app/main.py": {
       "language": "python",
       "symbols": [
-        {"kind": "class", "name": "Event", "container": null, "line": 9},
-        {"kind": "function", "name": "ingest", "container": null, "line": 15,
-         "signature": "ingest(event: Event) -> dict[str, str]"},
-        {"kind": "function", "name": "metrics", "container": null, "line": 20,
-         "signature": "metrics() -> list[Event]"}
+        {"kind": "class", "name": "Event", "container": null, "line": 9, "signature": "class Event(BaseModel)"},
+        {"kind": "field", "name": "name", "container": "Event", "line": 10, "signature": "name: str"},
+        {"kind": "field", "name": "value", "container": "Event", "line": 11, "signature": "value: float"},
+        {"kind": "function", "name": "ingest", "container": null, "line": 15, "signature": "ingest(event: Event) -> dict[str, str]"},
+        {"kind": "function", "name": "metrics", "container": null, "line": 20, "signature": "metrics() -> list[Event]"}
       ]
     }
   }

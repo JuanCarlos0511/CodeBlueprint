@@ -19,12 +19,13 @@ from collections import Counter
 from importlib.metadata import version
 from pathlib import Path
 
-from benchmarks.goldens import CALLABLE_KINDS, Fixture, iter_fixtures
+from benchmarks.goldens import Fixture, iter_fixtures
 from benchmarks.metrics import LINE_WINDOW, Score, score_file
 from benchmarks.oracle_python import python_symbols
 from benchmarks.sources import SOURCE_LANGUAGE_BY_EXTENSION, list_source_files
 from benchmarks.tokens import ENCODING, count_tokens
 from benchmarks.v1 import v1_best_case, v1_project
+from codeblueprint.models import CALLABLE_KINDS
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
@@ -216,7 +217,7 @@ def render_markdown(results: dict) -> str:
         f"Python {meta['python']} · tiktoken {meta['tiktoken']} (`{meta['encoding']}`)",
         f"- Matching window: a reported name may sit up to {meta['line_window']} lines "
         "before the real one; exact-line accuracy is counted separately.",
-        "- By construction v1 reports **no classes, interfaces, types or enums, no "
+        "- By construction v1 reports **no classes, interfaces, types, enums or fields, no "
         "containers and no parameters**: those are 0% for every row below.",
         "",
         "## B1 · Golden fixtures, v1 regex applied to each file (best case)",

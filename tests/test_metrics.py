@@ -6,7 +6,9 @@ from benchmarks.v1 import Reported
 
 
 def fn(name: str, line: int, kind: str = "function") -> ExpectedSymbol:
-    return ExpectedSymbol(kind, name, None, line, f"{name}()" if kind != "class" else None)
+    return ExpectedSymbol(
+        kind, name, None, line, f"class {name}" if kind == "class" else f"{name}()"
+    )
 
 
 def test_exact_match() -> None:
