@@ -1,7 +1,7 @@
 {
   "meta": {
     "date": "2026-12-14",
-    "commit": "a069759",
+    "commit": "bb9235d",
     "python": "3.12.14",
     "tiktoken": "0.14.0",
     "encoding": "o200k_base",
@@ -17,14 +17,14 @@
       "file": "UserService.cs",
       "language": "csharp",
       "v1_has_parser": true,
-      "expected": 14,
+      "expected": 22,
       "expected_callables": 8,
       "reported": 11,
       "matched": 8,
       "matched_callables": 7,
       "exact_line": 8,
       "precision": 0.7272727272727273,
-      "recall": 0.5714285714285714,
+      "recall": 0.36363636363636365,
       "recall_callables": 0.875,
       "line_accuracy": 1.0,
       "false_positives": [
@@ -35,10 +35,18 @@
       "missed": [
         "IUserRepository:11",
         "Role:19",
+        "Admin:21",
+        "Member:22",
         "Point:25",
+        "X:27",
+        "Y:28",
         "UserService:31",
+        "_repo:33",
+        "_cache:34",
+        "Name:41",
         "Get:57",
-        "CacheEntry:71"
+        "CacheEntry:71",
+        "ExpiresAt:73"
       ]
     },
     {
@@ -46,14 +54,14 @@
       "file": "server.go",
       "language": "go",
       "v1_has_parser": true,
-      "expected": 15,
+      "expected": 20,
       "expected_callables": 9,
       "reported": 4,
       "matched": 4,
       "matched_callables": 4,
       "exact_line": 4,
       "precision": 1.0,
-      "recall": 0.26666666666666666,
+      "recall": 0.2,
       "recall_callables": 0.4444444444444444,
       "line_accuracy": 1.0,
       "false_positives": [],
@@ -62,13 +70,18 @@
         "Get:14",
         "Put:15",
         "User:18",
+        "ID:19",
+        "Email:20",
         "HandlerFunc:23",
         "UserID:25",
         "Server:27",
+        "mu:28",
+        "store:29",
         "Map:52",
         "Retry:60",
         "Middleware:70",
-        "Stack:76"
+        "Stack:76",
+        "items:77"
       ]
     },
     {
@@ -76,14 +89,14 @@
       "file": "UserController.java",
       "language": "java",
       "v1_has_parser": true,
-      "expected": 14,
+      "expected": 17,
       "expected_callables": 10,
       "reported": 15,
       "matched": 11,
       "matched_callables": 10,
       "exact_line": 11,
       "precision": 0.7333333333333333,
-      "recall": 0.7857142857142857,
+      "recall": 0.6470588235294118,
       "recall_callables": 1.0,
       "line_accuracy": 1.0,
       "false_positives": [
@@ -94,8 +107,11 @@
       ],
       "missed": [
         "UserController:15",
+        "service:17",
         "UserService:69",
-        "Status:77"
+        "Status:77",
+        "ACTIVE:78",
+        "BLOCKED:79"
       ]
     },
     {
@@ -129,14 +145,14 @@
       "file": "service.py",
       "language": "python",
       "v1_has_parser": true,
-      "expected": 20,
+      "expected": 26,
       "expected_callables": 15,
       "reported": 17,
       "matched": 15,
       "matched_callables": 15,
       "exact_line": 7,
       "precision": 0.8823529411764706,
-      "recall": 0.75,
+      "recall": 0.5769230769230769,
       "recall_callables": 1.0,
       "line_accuracy": 0.4666666666666667,
       "false_positives": [
@@ -145,8 +161,14 @@
       ],
       "missed": [
         "Role:24",
+        "ADMIN:25",
+        "MEMBER:26",
         "User:30",
+        "id:31",
+        "email:32",
+        "roles:33",
         "Meta:39",
+        "table:40",
         "Repository:46",
         "UserService:52"
       ]
@@ -174,14 +196,14 @@
       "file": "shapes.rs",
       "language": "rust",
       "v1_has_parser": true,
-      "expected": 13,
+      "expected": 16,
       "expected_callables": 9,
       "reported": 8,
       "matched": 7,
       "matched_callables": 7,
       "exact_line": 7,
       "precision": 0.875,
-      "recall": 0.5384615384615384,
+      "recall": 0.4375,
       "recall_callables": 0.7777777777777778,
       "line_accuracy": 1.0,
       "false_positives": [
@@ -191,7 +213,10 @@
         "Shape:11",
         "area:12",
         "Circle:19",
+        "radius:20",
         "Kind:23",
+        "Round:24",
+        "Polygon:25",
         "Registry:28",
         "evens:68"
       ]
@@ -201,14 +226,14 @@
       "file": "users.service.ts",
       "language": "typescript",
       "v1_has_parser": true,
-      "expected": 17,
+      "expected": 20,
       "expected_callables": 12,
       "reported": 10,
       "matched": 8,
       "matched_callables": 8,
       "exact_line": 0,
       "precision": 0.8,
-      "recall": 0.47058823529411764,
+      "recall": 0.4,
       "recall_callables": 0.6666666666666666,
       "line_accuracy": 0.0,
       "false_positives": [
@@ -221,7 +246,10 @@
         "findById:8",
         "UserId:11",
         "Role:13",
+        "Admin:14",
+        "Member:15",
         "UsersService:19",
+        "cache:20",
         "normalize:56",
         "BaseWorker:61",
         "load:62"
@@ -261,7 +289,7 @@
       "file": "UserCard.tsx",
       "language": "typescript",
       "v1_has_parser": false,
-      "expected": 8,
+      "expected": 11,
       "expected_callables": 5,
       "reported": 0,
       "matched": 0,
@@ -274,11 +302,14 @@
       "false_positives": [],
       "missed": [
         "UserCardProps:6",
+        "user:7",
+        "onSelect:8",
         "Status:11",
         "UserCard:13",
         "UserList:22",
         "useUsers:37",
         "ErrorBoundary:50",
+        "state:51",
         "getDerivedStateFromError:53",
         "render:57"
       ]
@@ -306,7 +337,7 @@
       "file": "apps/api/src/server.ts",
       "language": "typescript",
       "v1_has_parser": true,
-      "expected": 4,
+      "expected": 5,
       "expected_callables": 3,
       "reported": 0,
       "matched": 0,
@@ -319,6 +350,7 @@
       "false_positives": [],
       "missed": [
         "ProgressParams:5",
+        "professorId:6",
         "buildServer:9",
         "registerSyncRoutes:15",
         "getProgress:22"
@@ -456,14 +488,14 @@
       "file": "src/api/client.ts",
       "language": "typescript",
       "v1_has_parser": true,
-      "expected": 5,
+      "expected": 7,
       "expected_callables": 3,
       "reported": 3,
       "matched": 2,
       "matched_callables": 2,
       "exact_line": 1,
       "precision": 0.6666666666666666,
-      "recall": 0.4,
+      "recall": 0.2857142857142857,
       "recall_callables": 0.6666666666666666,
       "line_accuracy": 0.5,
       "false_positives": [
@@ -471,6 +503,8 @@
       ],
       "missed": [
         "Metric:1",
+        "name:2",
+        "value:3",
         "fetchMetrics:8",
         "TelemetryClient:16"
       ]
@@ -480,19 +514,21 @@
       "file": "telemetry/app/main.py",
       "language": "python",
       "v1_has_parser": true,
-      "expected": 3,
+      "expected": 5,
       "expected_callables": 2,
       "reported": 2,
       "matched": 2,
       "matched_callables": 2,
       "exact_line": 2,
       "precision": 1.0,
-      "recall": 0.6666666666666666,
+      "recall": 0.4,
       "recall_callables": 1.0,
       "line_accuracy": 1.0,
       "false_positives": [],
       "missed": [
-        "Event:9"
+        "Event:9",
+        "name:10",
+        "value:11"
       ]
     }
   ],
@@ -550,19 +586,20 @@
       ],
       "source_files": 5,
       "files_with_v1_symbols": 1,
-      "expected": 15,
+      "expected": 16,
       "expected_callables": 12,
       "reported": 2,
       "matched": 2,
       "matched_callables": 2,
       "exact_line": 2,
       "precision": 1.0,
-      "recall": 0.13333333333333333,
+      "recall": 0.125,
       "recall_callables": 0.16666666666666666,
       "line_accuracy": 1.0,
       "false_positives": [],
       "missed": [
         "ProgressParams:5",
+        "professorId:6",
         "buildServer:9",
         "registerSyncRoutes:15",
         "getProgress:22",
@@ -597,7 +634,7 @@
       ],
       "source_files": 1,
       "files_with_v1_symbols": 0,
-      "expected": 4,
+      "expected": 5,
       "expected_callables": 3,
       "reported": 0,
       "matched": 0,
@@ -610,6 +647,7 @@
       "false_positives": [],
       "missed": [
         "ProgressParams:5",
+        "professorId:6",
         "buildServer:9",
         "registerSyncRoutes:15",
         "getProgress:22"
@@ -785,7 +823,7 @@
       ],
       "source_files": 3,
       "files_with_v1_symbols": 0,
-      "expected": 9,
+      "expected": 13,
       "expected_callables": 6,
       "reported": 0,
       "matched": 0,
@@ -799,11 +837,15 @@
       "missed": [
         "Dashboard:7",
         "Metric:1",
+        "name:2",
+        "value:3",
         "fetchMetrics:8",
         "TelemetryClient:16",
         "constructor:17",
         "send:19",
         "Event:9",
+        "name:10",
+        "value:11",
         "ingest:15",
         "metrics:20"
       ]
@@ -828,19 +870,21 @@
       ],
       "source_files": 1,
       "files_with_v1_symbols": 1,
-      "expected": 3,
+      "expected": 5,
       "expected_callables": 2,
       "reported": 2,
       "matched": 2,
       "matched_callables": 2,
       "exact_line": 0,
       "precision": 1.0,
-      "recall": 0.6666666666666666,
+      "recall": 0.4,
       "recall_callables": 1.0,
       "line_accuracy": 0.0,
       "false_positives": [],
       "missed": [
-        "Event:9"
+        "Event:9",
+        "name:10",
+        "value:11"
       ]
     }
   ],
@@ -871,32 +915,32 @@
         "files": 42,
         "skipped_unparsable": 1,
         "as_shipped": {
-          "expected": 162,
+          "expected": 233,
           "expected_callables": 140,
           "reported": 140,
           "matched": 140,
           "matched_callables": 140,
           "exact_line": 11,
           "precision": 1.0,
-          "recall": 0.8641975308641975,
+          "recall": 0.6008583690987125,
           "recall_callables": 1.0,
           "line_accuracy": 0.07857142857142857,
           "false_positives": 0,
-          "missed": 22
+          "missed": 93
         },
         "regex_best_case": {
-          "expected": 162,
+          "expected": 233,
           "expected_callables": 140,
           "reported": 140,
           "matched": 140,
           "matched_callables": 140,
           "exact_line": 34,
           "precision": 1.0,
-          "recall": 0.8641975308641975,
+          "recall": 0.6008583690987125,
           "recall_callables": 1.0,
           "line_accuracy": 0.24285714285714285,
           "false_positives": 0,
-          "missed": 22
+          "missed": 93
         },
         "top_false_positive_names": []
       },
@@ -1159,7 +1203,7 @@
         "files": 47,
         "skipped_unparsable": 0,
         "as_shipped": {
-          "expected": 117,
+          "expected": 260,
           "expected_callables": 92,
           "reported": 0,
           "matched": 0,
@@ -1170,21 +1214,21 @@
           "recall_callables": 0.0,
           "line_accuracy": null,
           "false_positives": 0,
-          "missed": 117
+          "missed": 260
         },
         "regex_best_case": {
-          "expected": 117,
+          "expected": 260,
           "expected_callables": 92,
           "reported": 94,
           "matched": 90,
           "matched_callables": 90,
           "exact_line": 27,
           "precision": 0.9574468085106383,
-          "recall": 0.7692307692307693,
+          "recall": 0.34615384615384615,
           "recall_callables": 0.9782608695652174,
           "line_accuracy": 0.3,
           "false_positives": 4,
-          "missed": 27
+          "missed": 170
         }
       }
     },
@@ -1210,32 +1254,32 @@
         "files": 47,
         "skipped_unparsable": 0,
         "as_shipped": {
-          "expected": 117,
+          "expected": 260,
           "expected_callables": 92,
           "reported": 93,
           "matched": 90,
           "matched_callables": 90,
           "exact_line": 5,
           "precision": 0.967741935483871,
-          "recall": 0.7692307692307693,
+          "recall": 0.34615384615384615,
           "recall_callables": 0.9782608695652174,
           "line_accuracy": 0.05555555555555555,
           "false_positives": 3,
-          "missed": 27
+          "missed": 170
         },
         "regex_best_case": {
-          "expected": 117,
+          "expected": 260,
           "expected_callables": 92,
           "reported": 94,
           "matched": 90,
           "matched_callables": 90,
           "exact_line": 27,
           "precision": 0.9574468085106383,
-          "recall": 0.7692307692307693,
+          "recall": 0.34615384615384615,
           "recall_callables": 0.9782608695652174,
           "line_accuracy": 0.3,
           "false_positives": 4,
-          "missed": 27
+          "missed": 170
         }
       }
     }
