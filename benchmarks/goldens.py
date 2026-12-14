@@ -22,8 +22,6 @@ LANGUAGE_BY_EXTENSION: dict[str, str] = {
     ".cs": "csharp",
 }
 LANGUAGES = frozenset(LANGUAGE_BY_EXTENSION.values())
-KINDS = frozenset({"class", "interface", "type", "enum", "function", "method"})
-CALLABLE_KINDS = frozenset({"function", "method"})
 
 
 @dataclass(frozen=True)
@@ -32,7 +30,7 @@ class ExpectedSymbol:
     name: str
     container: str | None
     line: int
-    signature: str | None = None
+    signature: str
 
 
 @dataclass(frozen=True)

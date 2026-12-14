@@ -36,7 +36,7 @@ first. Then:
 - *precision* = matched / reported;
 - *recall (callables)* = matched functions and methods / expected functions and methods;
 - *recall (all)* = matched / all expected symbols, including classes,
-  interfaces, types and enums, which v1 cannot report;
+  interfaces, types, enums and fields, which v1 cannot report;
 - *exact line* = matches on the exact line / matches.
 
 **Best case vs as shipped.** "Best case" skips v1's project detection and sends
