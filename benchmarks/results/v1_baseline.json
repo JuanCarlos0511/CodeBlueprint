@@ -1,0 +1,1243 @@
+{
+  "meta": {
+    "date": "2026-12-13",
+    "commit": "d59c47a-dirty",
+    "python": "3.12.14",
+    "tiktoken": "0.14.0",
+    "encoding": "o200k_base",
+    "line_window": 5,
+    "callable_kinds": [
+      "function",
+      "method"
+    ]
+  },
+  "b1_fixtures": [
+    {
+      "fixture": "lang/csharp",
+      "file": "UserService.cs",
+      "language": "csharp",
+      "v1_has_parser": true,
+      "expected": 14,
+      "expected_callables": 8,
+      "reported": 11,
+      "matched": 8,
+      "matched_callables": 7,
+      "exact_line": 8,
+      "precision": 0.7272727272727273,
+      "recall": 0.5714285714285714,
+      "recall_callables": 0.875,
+      "line_accuracy": 1.0,
+      "false_positives": [
+        "ArgumentNullException:38",
+        "InvalidOperationException:52",
+        "User:68"
+      ],
+      "missed": [
+        "IUserRepository:11",
+        "Role:19",
+        "Point:25",
+        "UserService:31",
+        "Get:57",
+        "CacheEntry:71"
+      ]
+    },
+    {
+      "fixture": "lang/go",
+      "file": "server.go",
+      "language": "go",
+      "v1_has_parser": true,
+      "expected": 15,
+      "expected_callables": 9,
+      "reported": 4,
+      "matched": 4,
+      "matched_callables": 4,
+      "exact_line": 4,
+      "precision": 1.0,
+      "recall": 0.26666666666666666,
+      "recall_callables": 0.4444444444444444,
+      "line_accuracy": 1.0,
+      "false_positives": [],
+      "missed": [
+        "Store:13",
+        "Get:14",
+        "Put:15",
+        "User:18",
+        "HandlerFunc:23",
+        "UserID:25",
+        "Server:27",
+        "Map:52",
+        "Retry:60",
+        "Middleware:70",
+        "Stack:76"
+      ]
+    },
+    {
+      "fixture": "lang/java",
+      "file": "UserController.java",
+      "language": "java",
+      "v1_has_parser": true,
+      "expected": 14,
+      "expected_callables": 10,
+      "reported": 15,
+      "matched": 11,
+      "matched_callables": 10,
+      "exact_line": 11,
+      "precision": 0.7333333333333333,
+      "recall": 0.7857142857142857,
+      "recall_callables": 1.0,
+      "line_accuracy": 1.0,
+      "false_positives": [
+        "IllegalArgumentException:26",
+        "if:36",
+        "UserDto:46",
+        "IllegalStateException:58"
+      ],
+      "missed": [
+        "UserController:15",
+        "UserService:69",
+        "Status:77"
+      ]
+    },
+    {
+      "fixture": "lang/javascript",
+      "file": "server.js",
+      "language": "javascript",
+      "v1_has_parser": true,
+      "expected": 8,
+      "expected_callables": 7,
+      "reported": 4,
+      "matched": 3,
+      "matched_callables": 3,
+      "exact_line": 3,
+      "precision": 0.75,
+      "recall": 0.375,
+      "recall_callables": 0.42857142857142855,
+      "line_accuracy": 1.0,
+      "false_positives": [
+        "PORT:7"
+      ],
+      "missed": [
+        "formatUser:21",
+        "UserCache:28",
+        "constructor:29",
+        "get:34",
+        "set:38"
+      ]
+    },
+    {
+      "fixture": "lang/python",
+      "file": "service.py",
+      "language": "python",
+      "v1_has_parser": true,
+      "expected": 20,
+      "expected_callables": 15,
+      "reported": 17,
+      "matched": 15,
+      "matched_callables": 15,
+      "exact_line": 7,
+      "precision": 0.8823529411764706,
+      "recall": 0.75,
+      "recall_callables": 1.0,
+      "line_accuracy": 0.4666666666666667,
+      "false_positives": [
+        "not_a_function:5",
+        "_fetch:72"
+      ],
+      "missed": [
+        "Role:24",
+        "User:30",
+        "Meta:39",
+        "Repository:46",
+        "UserService:52"
+      ]
+    },
+    {
+      "fixture": "lang/python",
+      "file": "routes.py",
+      "language": "python",
+      "v1_has_parser": true,
+      "expected": 3,
+      "expected_callables": 3,
+      "reported": 3,
+      "matched": 3,
+      "matched_callables": 3,
+      "exact_line": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "recall_callables": 1.0,
+      "line_accuracy": 0.6666666666666666,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "lang/rust",
+      "file": "shapes.rs",
+      "language": "rust",
+      "v1_has_parser": true,
+      "expected": 13,
+      "expected_callables": 9,
+      "reported": 8,
+      "matched": 7,
+      "matched_callables": 7,
+      "exact_line": 7,
+      "precision": 0.875,
+      "recall": 0.5384615384615384,
+      "recall_callables": 0.7777777777777778,
+      "line_accuracy": 1.0,
+      "false_positives": [
+        "example_in_docs:5"
+      ],
+      "missed": [
+        "Shape:11",
+        "area:12",
+        "Circle:19",
+        "Kind:23",
+        "Registry:28",
+        "evens:68"
+      ]
+    },
+    {
+      "fixture": "lang/typescript",
+      "file": "users.service.ts",
+      "language": "typescript",
+      "v1_has_parser": true,
+      "expected": 17,
+      "expected_callables": 12,
+      "reported": 10,
+      "matched": 8,
+      "matched_callables": 8,
+      "exact_line": 0,
+      "precision": 0.8,
+      "recall": 0.47058823529411764,
+      "recall_callables": 0.6666666666666666,
+      "line_accuracy": 0.0,
+      "false_positives": [
+        "for:26",
+        "if:41"
+      ],
+      "missed": [
+        "UserRepository:6",
+        "findAll:7",
+        "findById:8",
+        "UserId:11",
+        "Role:13",
+        "UsersService:19",
+        "normalize:56",
+        "BaseWorker:61",
+        "load:62"
+      ]
+    },
+    {
+      "fixture": "lang/typescript",
+      "file": "utils.ts",
+      "language": "typescript",
+      "v1_has_parser": true,
+      "expected": 7,
+      "expected_callables": 7,
+      "reported": 2,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [
+        "for:31",
+        "timeout:43"
+      ],
+      "missed": [
+        "parse:4",
+        "parse:5",
+        "parse:6",
+        "groupBy:10",
+        "sleep:23",
+        "retry:26",
+        "createClient:48"
+      ]
+    },
+    {
+      "fixture": "lang/typescript",
+      "file": "UserCard.tsx",
+      "language": "typescript",
+      "v1_has_parser": false,
+      "expected": 8,
+      "expected_callables": 5,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "UserCardProps:6",
+        "Status:11",
+        "UserCard:13",
+        "UserList:22",
+        "useUsers:37",
+        "ErrorBoundary:50",
+        "getDerivedStateFromError:53",
+        "render:57"
+      ]
+    },
+    {
+      "fixture": "projects/monorepo",
+      "file": "scripts/release.mjs",
+      "language": "javascript",
+      "v1_has_parser": true,
+      "expected": 2,
+      "expected_callables": 2,
+      "reported": 2,
+      "matched": 2,
+      "matched_callables": 2,
+      "exact_line": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "recall_callables": 1.0,
+      "line_accuracy": 1.0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "projects/monorepo",
+      "file": "apps/api/src/server.ts",
+      "language": "typescript",
+      "v1_has_parser": true,
+      "expected": 4,
+      "expected_callables": 3,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "ProgressParams:5",
+        "buildServer:9",
+        "registerSyncRoutes:15",
+        "getProgress:22"
+      ]
+    },
+    {
+      "fixture": "projects/monorepo",
+      "file": "apps/web/src/App.tsx",
+      "language": "typescript",
+      "v1_has_parser": false,
+      "expected": 3,
+      "expected_callables": 2,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "Tab:5",
+        "App:7",
+        "Header:12"
+      ]
+    },
+    {
+      "fixture": "projects/monorepo",
+      "file": "packages/shared/src/format.ts",
+      "language": "typescript",
+      "v1_has_parser": true,
+      "expected": 2,
+      "expected_callables": 2,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "formatDate:2",
+        "pad:6"
+      ]
+    },
+    {
+      "fixture": "projects/monorepo",
+      "file": "services/worker/worker.py",
+      "language": "python",
+      "v1_has_parser": true,
+      "expected": 4,
+      "expected_callables": 3,
+      "reported": 3,
+      "matched": 3,
+      "matched_callables": 3,
+      "exact_line": 1,
+      "precision": 1.0,
+      "recall": 0.75,
+      "recall_callables": 1.0,
+      "line_accuracy": 0.3333333333333333,
+      "false_positives": [],
+      "missed": [
+        "Job:6"
+      ]
+    },
+    {
+      "fixture": "projects/nestjs-api",
+      "file": "src/main.ts",
+      "language": "typescript",
+      "v1_has_parser": true,
+      "expected": 1,
+      "expected_callables": 1,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "bootstrap:4"
+      ]
+    },
+    {
+      "fixture": "projects/nestjs-api",
+      "file": "src/users/users.controller.ts",
+      "language": "typescript",
+      "v1_has_parser": true,
+      "expected": 5,
+      "expected_callables": 4,
+      "reported": 3,
+      "matched": 2,
+      "matched_callables": 2,
+      "exact_line": 2,
+      "precision": 0.6666666666666666,
+      "recall": 0.4,
+      "recall_callables": 0.5,
+      "line_accuracy": 1.0,
+      "false_positives": [
+        "if:23"
+      ],
+      "missed": [
+        "UsersController:8",
+        "findOne:17",
+        "create:22"
+      ]
+    },
+    {
+      "fixture": "projects/react-fastapi",
+      "file": "src/main.tsx",
+      "language": "typescript",
+      "v1_has_parser": false,
+      "expected": 1,
+      "expected_callables": 1,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "Dashboard:7"
+      ]
+    },
+    {
+      "fixture": "projects/react-fastapi",
+      "file": "src/api/client.ts",
+      "language": "typescript",
+      "v1_has_parser": true,
+      "expected": 5,
+      "expected_callables": 3,
+      "reported": 3,
+      "matched": 2,
+      "matched_callables": 2,
+      "exact_line": 1,
+      "precision": 0.6666666666666666,
+      "recall": 0.4,
+      "recall_callables": 0.6666666666666666,
+      "line_accuracy": 0.5,
+      "false_positives": [
+        "if:10"
+      ],
+      "missed": [
+        "Metric:1",
+        "fetchMetrics:8",
+        "TelemetryClient:16"
+      ]
+    },
+    {
+      "fixture": "projects/react-fastapi",
+      "file": "telemetry/app/main.py",
+      "language": "python",
+      "v1_has_parser": true,
+      "expected": 3,
+      "expected_callables": 2,
+      "reported": 2,
+      "matched": 2,
+      "matched_callables": 2,
+      "exact_line": 2,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "recall_callables": 1.0,
+      "line_accuracy": 1.0,
+      "false_positives": [],
+      "missed": [
+        "Event:9"
+      ]
+    }
+  ],
+  "b1_projects": [
+    {
+      "project": "projects/monorepo",
+      "scan_root": ".",
+      "v1_detected": "JavaScript/vanilla",
+      "expected_packages": [
+        {
+          "path": ".",
+          "languages": [
+            "javascript"
+          ],
+          "frameworks": []
+        },
+        {
+          "path": "apps/api",
+          "languages": [
+            "typescript"
+          ],
+          "frameworks": [
+            [
+              "Fastify",
+              "4.28.1"
+            ]
+          ]
+        },
+        {
+          "path": "apps/web",
+          "languages": [
+            "typescript"
+          ],
+          "frameworks": [
+            [
+              "React",
+              "18.3.1"
+            ]
+          ]
+        },
+        {
+          "path": "packages/shared",
+          "languages": [
+            "typescript"
+          ],
+          "frameworks": []
+        },
+        {
+          "path": "services/worker",
+          "languages": [
+            "python"
+          ],
+          "frameworks": []
+        }
+      ],
+      "source_files": 5,
+      "files_with_v1_symbols": 1,
+      "expected": 15,
+      "expected_callables": 12,
+      "reported": 2,
+      "matched": 2,
+      "matched_callables": 2,
+      "exact_line": 2,
+      "precision": 1.0,
+      "recall": 0.13333333333333333,
+      "recall_callables": 0.16666666666666666,
+      "line_accuracy": 1.0,
+      "false_positives": [],
+      "missed": [
+        "ProgressParams:5",
+        "buildServer:9",
+        "registerSyncRoutes:15",
+        "getProgress:22",
+        "Tab:5",
+        "App:7",
+        "Header:12",
+        "formatDate:2",
+        "pad:6",
+        "Job:6",
+        "__init__:7",
+        "run:10",
+        "loop:14"
+      ]
+    },
+    {
+      "project": "projects/monorepo",
+      "scan_root": "apps/api",
+      "v1_detected": "unknown/vanilla",
+      "expected_packages": [
+        {
+          "path": "apps/api",
+          "languages": [
+            "typescript"
+          ],
+          "frameworks": [
+            [
+              "Fastify",
+              "4.28.1"
+            ]
+          ]
+        }
+      ],
+      "source_files": 1,
+      "files_with_v1_symbols": 0,
+      "expected": 4,
+      "expected_callables": 3,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "ProgressParams:5",
+        "buildServer:9",
+        "registerSyncRoutes:15",
+        "getProgress:22"
+      ]
+    },
+    {
+      "project": "projects/monorepo",
+      "scan_root": "apps/web",
+      "v1_detected": "unknown/vanilla",
+      "expected_packages": [
+        {
+          "path": "apps/web",
+          "languages": [
+            "typescript"
+          ],
+          "frameworks": [
+            [
+              "React",
+              "18.3.1"
+            ]
+          ]
+        }
+      ],
+      "source_files": 1,
+      "files_with_v1_symbols": 0,
+      "expected": 3,
+      "expected_callables": 2,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "Tab:5",
+        "App:7",
+        "Header:12"
+      ]
+    },
+    {
+      "project": "projects/monorepo",
+      "scan_root": "packages/shared",
+      "v1_detected": "JavaScript/vanilla",
+      "expected_packages": [
+        {
+          "path": "packages/shared",
+          "languages": [
+            "typescript"
+          ],
+          "frameworks": []
+        }
+      ],
+      "source_files": 1,
+      "files_with_v1_symbols": 0,
+      "expected": 2,
+      "expected_callables": 2,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "formatDate:2",
+        "pad:6"
+      ]
+    },
+    {
+      "project": "projects/monorepo",
+      "scan_root": "services/worker",
+      "v1_detected": "Python/vanilla",
+      "expected_packages": [
+        {
+          "path": "services/worker",
+          "languages": [
+            "python"
+          ],
+          "frameworks": []
+        }
+      ],
+      "source_files": 1,
+      "files_with_v1_symbols": 1,
+      "expected": 4,
+      "expected_callables": 3,
+      "reported": 3,
+      "matched": 3,
+      "matched_callables": 3,
+      "exact_line": 1,
+      "precision": 1.0,
+      "recall": 0.75,
+      "recall_callables": 1.0,
+      "line_accuracy": 0.3333333333333333,
+      "false_positives": [],
+      "missed": [
+        "Job:6"
+      ]
+    },
+    {
+      "project": "projects/nestjs-api",
+      "scan_root": ".",
+      "v1_detected": "TypeScript/NestJS",
+      "expected_packages": [
+        {
+          "path": ".",
+          "languages": [
+            "typescript"
+          ],
+          "frameworks": [
+            [
+              "NestJS",
+              "10.4.6"
+            ]
+          ]
+        }
+      ],
+      "source_files": 2,
+      "files_with_v1_symbols": 1,
+      "expected": 6,
+      "expected_callables": 5,
+      "reported": 3,
+      "matched": 2,
+      "matched_callables": 2,
+      "exact_line": 2,
+      "precision": 0.6666666666666666,
+      "recall": 0.3333333333333333,
+      "recall_callables": 0.4,
+      "line_accuracy": 1.0,
+      "false_positives": [
+        "if:23"
+      ],
+      "missed": [
+        "bootstrap:4",
+        "UsersController:8",
+        "findOne:17",
+        "create:22"
+      ]
+    },
+    {
+      "project": "projects/react-fastapi",
+      "scan_root": ".",
+      "v1_detected": "unknown/vanilla",
+      "expected_packages": [
+        {
+          "path": ".",
+          "languages": [
+            "typescript"
+          ],
+          "frameworks": [
+            [
+              "React",
+              "18.3.1"
+            ]
+          ]
+        },
+        {
+          "path": "telemetry",
+          "languages": [
+            "python"
+          ],
+          "frameworks": [
+            [
+              "FastAPI",
+              "0.115.4"
+            ]
+          ]
+        }
+      ],
+      "source_files": 3,
+      "files_with_v1_symbols": 0,
+      "expected": 9,
+      "expected_callables": 6,
+      "reported": 0,
+      "matched": 0,
+      "matched_callables": 0,
+      "exact_line": 0,
+      "precision": null,
+      "recall": 0.0,
+      "recall_callables": 0.0,
+      "line_accuracy": null,
+      "false_positives": [],
+      "missed": [
+        "Dashboard:7",
+        "Metric:1",
+        "fetchMetrics:8",
+        "TelemetryClient:16",
+        "constructor:17",
+        "send:19",
+        "Event:9",
+        "ingest:15",
+        "metrics:20"
+      ]
+    },
+    {
+      "project": "projects/react-fastapi",
+      "scan_root": "telemetry",
+      "v1_detected": "Python/FastAPI",
+      "expected_packages": [
+        {
+          "path": "telemetry",
+          "languages": [
+            "python"
+          ],
+          "frameworks": [
+            [
+              "FastAPI",
+              "0.115.4"
+            ]
+          ]
+        }
+      ],
+      "source_files": 1,
+      "files_with_v1_symbols": 1,
+      "expected": 3,
+      "expected_callables": 2,
+      "reported": 2,
+      "matched": 2,
+      "matched_callables": 2,
+      "exact_line": 0,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "recall_callables": 1.0,
+      "line_accuracy": 0.0,
+      "false_positives": [],
+      "missed": [
+        "Event:9"
+      ]
+    }
+  ],
+  "repos": [
+    {
+      "name": "full-stack-fastapi-template",
+      "stack": "FastAPI + React/TS monorepo",
+      "public": true,
+      "v1_detected": "Python/FastAPI",
+      "v1_functions": 143,
+      "source_files": 152,
+      "by_language": {
+        "python": {
+          "files": 43,
+          "files_with_v1_symbols": 31
+        },
+        "typescript": {
+          "files": 109,
+          "files_with_v1_symbols": 0
+        }
+      },
+      "b2": {
+        "source_tokens": 97088,
+        "v1_json_tokens": 7183,
+        "v1_tree_tokens": 2170
+      },
+      "b1_python": {
+        "files": 42,
+        "skipped_unparsable": 1,
+        "as_shipped": {
+          "expected": 162,
+          "expected_callables": 140,
+          "reported": 140,
+          "matched": 140,
+          "matched_callables": 140,
+          "exact_line": 11,
+          "precision": 1.0,
+          "recall": 0.8641975308641975,
+          "recall_callables": 1.0,
+          "line_accuracy": 0.07857142857142857,
+          "false_positives": 0,
+          "missed": 22
+        },
+        "regex_best_case": {
+          "expected": 162,
+          "expected_callables": 140,
+          "reported": 140,
+          "matched": 140,
+          "matched_callables": 140,
+          "exact_line": 34,
+          "precision": 1.0,
+          "recall": 0.8641975308641975,
+          "recall_callables": 1.0,
+          "line_accuracy": 0.24285714285714285,
+          "false_positives": 0,
+          "missed": 22
+        },
+        "top_false_positive_names": []
+      },
+      "url": "https://github.com/fastapi/full-stack-fastapi-template",
+      "commit": "a79cf1cd4c4b3884b24a9361844726736ae423fb"
+    },
+    {
+      "name": "nestjs-realworld-example-app",
+      "stack": "NestJS/TS",
+      "public": true,
+      "v1_detected": "TypeScript/NestJS",
+      "v1_functions": 72,
+      "source_files": 36,
+      "by_language": {
+        "javascript": {
+          "files": 1,
+          "files_with_v1_symbols": 0
+        },
+        "typescript": {
+          "files": 35,
+          "files_with_v1_symbols": 20
+        }
+      },
+      "b2": {
+        "source_tokens": 8258,
+        "v1_json_tokens": 2936,
+        "v1_tree_tokens": 464
+      },
+      "url": "https://github.com/lujakob/nestjs-realworld-example-app",
+      "commit": "c1c2cc4e448b279ff083272df1ac50d20c3304fa"
+    },
+    {
+      "name": "node-express-realworld-example-app",
+      "stack": "Express/TS",
+      "public": true,
+      "v1_detected": "JavaScript/Express",
+      "v1_functions": 0,
+      "source_files": 39,
+      "by_language": {
+        "javascript": {
+          "files": 1,
+          "files_with_v1_symbols": 0
+        },
+        "typescript": {
+          "files": 38,
+          "files_with_v1_symbols": 0
+        }
+      },
+      "b2": {
+        "source_tokens": 13180,
+        "v1_json_tokens": 796,
+        "v1_tree_tokens": 733
+      },
+      "url": "https://github.com/gothinkster/node-express-realworld-example-app",
+      "commit": "30b68e1e881462b2f4164ea09ab4c4f5699c7b0b"
+    },
+    {
+      "name": "spring-petclinic",
+      "stack": "Spring Boot/Java",
+      "public": true,
+      "v1_detected": "Java/Spring Boot",
+      "v1_functions": 295,
+      "source_files": 50,
+      "by_language": {
+        "java": {
+          "files": 50,
+          "files_with_v1_symbols": 43
+        }
+      },
+      "b2": {
+        "source_tokens": 32954,
+        "v1_json_tokens": 11284,
+        "v1_tree_tokens": 1393
+      },
+      "url": "https://github.com/spring-projects/spring-petclinic",
+      "commit": "1a87d2987d2cb7bd4247859db286b068cad1c40c"
+    },
+    {
+      "name": "golang-gin-realworld-example-app",
+      "stack": "Gin/Go",
+      "public": true,
+      "v1_detected": "Go/Gin",
+      "v1_functions": 200,
+      "source_files": 21,
+      "by_language": {
+        "go": {
+          "files": 21,
+          "files_with_v1_symbols": 18
+        }
+      },
+      "b2": {
+        "source_tokens": 43974,
+        "v1_json_tokens": 6567,
+        "v1_tree_tokens": 320
+      },
+      "url": "https://github.com/gothinkster/golang-gin-realworld-example-app",
+      "commit": "de2be2ab883217c609a22b3872f200d9fad9cfb9"
+    },
+    {
+      "name": "taxonomy",
+      "stack": "Next.js App Router/TS",
+      "public": true,
+      "v1_detected": "unknown/vanilla",
+      "v1_functions": 0,
+      "source_files": 131,
+      "by_language": {
+        "javascript": {
+          "files": 6,
+          "files_with_v1_symbols": 0
+        },
+        "typescript": {
+          "files": 125,
+          "files_with_v1_symbols": 0
+        }
+      },
+      "b2": {
+        "source_tokens": 61324,
+        "v1_json_tokens": 2098,
+        "v1_tree_tokens": 2045
+      },
+      "url": "https://github.com/shadcn-ui/taxonomy",
+      "commit": "298a8857c7128a0d121e7f699dfd729f23b3966d"
+    },
+    {
+      "name": "presencia",
+      "stack": "private",
+      "public": false,
+      "v1_detected": "JavaScript/vanilla",
+      "v1_functions": 82,
+      "source_files": 469,
+      "by_language": {
+        "dart": {
+          "files": 132,
+          "files_with_v1_symbols": 0
+        },
+        "javascript": {
+          "files": 15,
+          "files_with_v1_symbols": 10
+        },
+        "python": {
+          "files": 6,
+          "files_with_v1_symbols": 0
+        },
+        "typescript": {
+          "files": 316,
+          "files_with_v1_symbols": 0
+        }
+      },
+      "b2": {
+        "source_tokens": 710216,
+        "v1_json_tokens": 16528,
+        "v1_tree_tokens": 13967
+      },
+      "b1_python": {
+        "files": 6,
+        "skipped_unparsable": 0,
+        "as_shipped": {
+          "expected": 16,
+          "expected_callables": 16,
+          "reported": 0,
+          "matched": 0,
+          "matched_callables": 0,
+          "exact_line": 0,
+          "precision": null,
+          "recall": 0.0,
+          "recall_callables": 0.0,
+          "line_accuracy": null,
+          "false_positives": 0,
+          "missed": 16
+        },
+        "regex_best_case": {
+          "expected": 16,
+          "expected_callables": 16,
+          "reported": 12,
+          "matched": 12,
+          "matched_callables": 12,
+          "exact_line": 0,
+          "precision": 1.0,
+          "recall": 0.75,
+          "recall_callables": 0.75,
+          "line_accuracy": 0.0,
+          "false_positives": 0,
+          "missed": 4
+        }
+      }
+    },
+    {
+      "name": "presencia/frontend-coord",
+      "stack": "private",
+      "public": false,
+      "v1_detected": "unknown/vanilla",
+      "v1_functions": 0,
+      "source_files": 33,
+      "by_language": {
+        "javascript": {
+          "files": 1,
+          "files_with_v1_symbols": 0
+        },
+        "typescript": {
+          "files": 32,
+          "files_with_v1_symbols": 0
+        }
+      },
+      "b2": {
+        "source_tokens": 76741,
+        "v1_json_tokens": 663,
+        "v1_tree_tokens": 608
+      }
+    },
+    {
+      "name": "presencia/backend",
+      "stack": "private",
+      "public": false,
+      "v1_detected": "unknown/vanilla",
+      "v1_functions": 0,
+      "source_files": 53,
+      "by_language": {
+        "javascript": {
+          "files": 1,
+          "files_with_v1_symbols": 0
+        },
+        "typescript": {
+          "files": 52,
+          "files_with_v1_symbols": 0
+        }
+      },
+      "b2": {
+        "source_tokens": 60600,
+        "v1_json_tokens": 1260,
+        "v1_tree_tokens": 1207
+      }
+    },
+    {
+      "name": "tivotreact",
+      "stack": "private",
+      "public": false,
+      "v1_detected": "unknown/vanilla",
+      "v1_functions": 0,
+      "source_files": 204,
+      "by_language": {
+        "javascript": {
+          "files": 13,
+          "files_with_v1_symbols": 0
+        },
+        "python": {
+          "files": 47,
+          "files_with_v1_symbols": 0
+        },
+        "typescript": {
+          "files": 144,
+          "files_with_v1_symbols": 0
+        }
+      },
+      "b2": {
+        "source_tokens": 188240,
+        "v1_json_tokens": 3615,
+        "v1_tree_tokens": 3560
+      },
+      "b1_python": {
+        "files": 47,
+        "skipped_unparsable": 0,
+        "as_shipped": {
+          "expected": 117,
+          "expected_callables": 92,
+          "reported": 0,
+          "matched": 0,
+          "matched_callables": 0,
+          "exact_line": 0,
+          "precision": null,
+          "recall": 0.0,
+          "recall_callables": 0.0,
+          "line_accuracy": null,
+          "false_positives": 0,
+          "missed": 117
+        },
+        "regex_best_case": {
+          "expected": 117,
+          "expected_callables": 92,
+          "reported": 94,
+          "matched": 90,
+          "matched_callables": 90,
+          "exact_line": 27,
+          "precision": 0.9574468085106383,
+          "recall": 0.7692307692307693,
+          "recall_callables": 0.9782608695652174,
+          "line_accuracy": 0.3,
+          "false_positives": 4,
+          "missed": 27
+        }
+      }
+    },
+    {
+      "name": "tivotreact/telemetry-backend",
+      "stack": "private",
+      "public": false,
+      "v1_detected": "Python/FastAPI",
+      "v1_functions": 93,
+      "source_files": 47,
+      "by_language": {
+        "python": {
+          "files": 47,
+          "files_with_v1_symbols": 26
+        }
+      },
+      "b2": {
+        "source_tokens": 34062,
+        "v1_json_tokens": 3995,
+        "v1_tree_tokens": 542
+      },
+      "b1_python": {
+        "files": 47,
+        "skipped_unparsable": 0,
+        "as_shipped": {
+          "expected": 117,
+          "expected_callables": 92,
+          "reported": 93,
+          "matched": 90,
+          "matched_callables": 90,
+          "exact_line": 5,
+          "precision": 0.967741935483871,
+          "recall": 0.7692307692307693,
+          "recall_callables": 0.9782608695652174,
+          "line_accuracy": 0.05555555555555555,
+          "false_positives": 3,
+          "missed": 27
+        },
+        "regex_best_case": {
+          "expected": 117,
+          "expected_callables": 92,
+          "reported": 94,
+          "matched": 90,
+          "matched_callables": 90,
+          "exact_line": 27,
+          "precision": 0.9574468085106383,
+          "recall": 0.7692307692307693,
+          "recall_callables": 0.9782608695652174,
+          "line_accuracy": 0.3,
+          "false_positives": 4,
+          "missed": 27
+        }
+      }
+    }
+  ]
+}

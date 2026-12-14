@@ -42,6 +42,7 @@ Los patrones Strategy (`BaseParser`), Registry (`@register_parser`) y Chain of R
 | 9 | Número de línea calculado recorriendo todas las líneas por cada match | `apply_regex` | Cuadrático en archivos grandes (se arregla con `bisect`). |
 | 10 | Solo nombre + tipo de retorno: sin parámetros, sin clase contenedora, sin clases/interfaces/tipos | `core/models.py` | El agente no sabe a qué clase pertenece un método ni cómo llamarlo. |
 | 11 | Sin tests, sin CI, sin LICENSE; el paquete se llama `skeletonizer` y el repo CodeBlueprint; no hay comando instalable | raíz | No se puede publicar ni recibir contribuciones. |
+| 12 | Números de línea corridos: con `MULTILINE \| DOTALL`, el `^\s*` (Python) y `^\s+` (NestJS) empiezan el match en la línea en blanco anterior; FastAPI reporta la línea del decorador | `apply_regex`, parsers | Encontrado al medir la línea base (F0): solo 47% de las líneas de Python y 0% de los métodos NestJS de los fixtures son exactas. |
 
 ---
 
@@ -194,7 +195,7 @@ Pocas, con salidas pequeñas y un presupuesto de tokens:
 | B2 | Ahorro de tokens | Código completo vs JSON v1 vs texto v2 por repo. Tokenizador `tiktoken` (o200k) como aproximación, declarado como tal. |
 | B3 (extra) | Impacto en un agente real | 10 preguntas de navegación en un repo mediano, con y sin el MCP: tokens consumidos, llamadas a herramientas y respuestas correctas. |
 
-Repos candidatos (se eligen en la Fase 0): uno por stack, por ejemplo una plantilla FastAPI, un ejemplo NestJS, una app Express, spring-petclinic, un servicio Gin y una app Next.js. Presencia y TiVot se miden también, publicando solo los números.
+Repos candidatos (se eligen en la Fase 0): uno por stack, por ejemplo una plantilla FastAPI, un ejemplo NestJS, una app Express, spring-petclinic, un servicio Gin y una app Next.js. Presencia y TiVot se miden también, publicando solo los números. **Elegidos y fijados por commit en `benchmarks/repos.json`; línea base de la v1 en `benchmarks/results/v1_baseline.md`.**
 
 ---
 
@@ -225,10 +226,10 @@ Dejar en el repo la evidencia del flujo de trabajo:
 Estimación con 10–15 horas por semana. **El MVP publicable (F0 + F1 con TS/Python + F3 + F4 mínimo) sale en ~2.5 semanas**; el resto es iterativo.
 
 ### F0. Preparación y línea base (3–4 días)
-- [ ] Rama `v2`. Migrar a `src/codeblueprint/`, `pyproject.toml` con entry point, uv, ruff y pytest.
+- [x] Rama `v2`. Migrar a `src/codeblueprint/`, `pyproject.toml` con entry point, uv, ruff y pytest. (La v1 vive en `src/codeblueprint/legacy/` hasta que se borre en F1.)
 - [ ] LICENSE MIT. Registrar `codeblueprint` en PyPI (release 0.0.1 vacío o TestPyPI).
-- [ ] Fixtures de los 6 lenguajes actuales con los casos trampa.
-- [ ] Medir la v1 (B1 y B2) y guardar la tabla: es el "antes" del README.
+- [x] Fixtures de los 6 lenguajes actuales con los casos trampa (`tests/fixtures/`, formato y preguntas abiertas en su README).
+- [x] Medir la v1 (B1 y B2) y guardar la tabla: es el "antes" del README (`benchmarks/results/`).
 - [ ] Confirmar la versión mínima de Python que exigen las gramáticas. ADR-001 y ADR-002.
 
 **Sale cuando:** `pytest` corre y la línea base de la v1 está en el repo.
