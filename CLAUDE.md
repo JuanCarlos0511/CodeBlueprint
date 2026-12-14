@@ -1,14 +1,16 @@
 # CodeBlueprint
 
-Context engineering tool for AI coding agents: it extracts a compact outline of a repository (structure, symbols with signatures, HTTP routes) so agents don't have to read every file. v1 is a regex-based CLI (`skeletonizer/`). v2 replaces it with a tree-sitter engine and an MCP server.
+Context engineering tool for AI coding agents: it extracts a compact outline of a repository (structure, symbols with signatures, HTTP routes) so agents don't have to read every file. v1 is a regex-based engine, now kept in `src/codeblueprint/legacy/` only as the benchmark baseline. v2 replaces it with a tree-sitter engine and an MCP server.
 
 **The plan, the v1 diagnosis and every agreed decision live in `docs/PLAN_V2.md`. Read it before starting any task.**
 
 ## Current state
 
 - `main` holds v1. v2 work happens on branch `v2`, phase by phase (F0 → F4 in the plan).
-- Run v1: `python -m skeletonizer.main --path <project> --output out.json`.
-- There are no tests or CI yet; both are created in F0.
+- Setup: `uv sync`. Run: `uv run codeblueprint scan <project> [-o out.json]` (still the v1 engine until F1).
+- Checks: `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`. No CI yet (F4).
+- Golden fixtures and their format: `tests/fixtures/README.md`. v1 baseline: `benchmarks/README.md`.
+- Don't edit `src/codeblueprint/legacy/`: it is the frozen "before" of the benchmark and gets deleted in F1.
 
 ## Decisions already made (don't reopen them without asking)
 
