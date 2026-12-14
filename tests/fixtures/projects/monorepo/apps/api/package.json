@@ -1,0 +1,8 @@
+{
+  "name": "@acme/api",
+  "private": true,
+  "dependencies": {
+    "@acme/shared": "*",
+    "fastify": "^4.28.1"
+  }
+}

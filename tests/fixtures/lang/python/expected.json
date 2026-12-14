@@ -1,0 +1,38 @@
+{
+  "description": "Python: dataclasses, nested classes, Protocol stubs, overloads, local functions, decorators, a docstring that contains code, and definitions inside try/except.",
+  "files": {
+    "service.py": {
+      "language": "python",
+      "symbols": [
+        {"kind": "class", "name": "Role", "container": null, "line": 24},
+        {"kind": "class", "name": "User", "container": null, "line": 30},
+        {"kind": "method", "name": "is_admin", "container": "User", "line": 36, "signature": "is_admin(self) -> bool"},
+        {"kind": "class", "name": "Meta", "container": "User", "line": 39},
+        {"kind": "method", "name": "describe", "container": "User.Meta", "line": 42, "signature": "describe(cls) -> str"},
+        {"kind": "class", "name": "Repository", "container": null, "line": 46},
+        {"kind": "method", "name": "get", "container": "Repository", "line": 47, "signature": "get(self, key: int) -> T | None"},
+        {"kind": "method", "name": "add", "container": "Repository", "line": 49, "signature": "add(self, item: T) -> None"},
+        {"kind": "class", "name": "UserService", "container": null, "line": 52},
+        {"kind": "method", "name": "__init__", "container": "UserService", "line": 53, "signature": "__init__(self, repo: Repository[User], *, cache_size: int = 128) -> None"},
+        {"kind": "method", "name": "get_user", "container": "UserService", "line": 57, "signature": "get_user(self, user_id: int, default: User | None = None) -> User | None"},
+        {"kind": "method", "name": "normalize_email", "container": "UserService", "line": 68, "signature": "normalize_email(email: str) -> str"},
+        {"kind": "method", "name": "iter_users", "container": "UserService", "line": 71, "signature": "iter_users(self, ids: list[int]) -> Iterator[User]"},
+        {"kind": "function", "name": "parse_id", "container": null, "line": 82, "signature": "parse_id(value: str) -> int"},
+        {"kind": "function", "name": "parse_id", "container": null, "line": 84, "signature": "parse_id(value: int) -> int"},
+        {"kind": "function", "name": "parse_id", "container": null, "line": 85, "signature": "parse_id(value: str | int) -> int"},
+        {"kind": "function", "name": "retry", "container": null, "line": 89, "signature": "retry(times: int = 3) -> Callable[[Callable[..., T]], Callable[..., T]]"},
+        {"kind": "function", "name": "build_query", "container": null, "line": 100, "signature": "build_query(table: str, filters: dict[str, object] = {\"active\": True}, limit: int = (10)) -> str"},
+        {"kind": "function", "name": "dumps", "container": null, "line": 109, "signature": "dumps(obj: object) -> str"},
+        {"kind": "function", "name": "dumps", "container": null, "line": 115, "signature": "dumps(obj: object) -> str"}
+      ]
+    },
+    "routes.py": {
+      "language": "python",
+      "symbols": [
+        {"kind": "function", "name": "get_db", "container": null, "line": 8, "signature": "get_db()"},
+        {"kind": "function", "name": "read_user", "container": null, "line": 16, "signature": "read_user(user_id: int, db=Depends(get_db)) -> dict"},
+        {"kind": "function", "name": "create_user", "container": null, "line": 21, "signature": "create_user(payload: dict, db=Depends(get_db)) -> dict"}
+      ]
+    }
+  }
+}
