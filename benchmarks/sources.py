@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import os
-import subprocess
 from pathlib import Path
 
 from benchmarks.goldens import LANGUAGE_BY_EXTENSION
+from codeblueprint.discovery import git_ls_files
 
 # Tier-1 languages of the plan: the fixture languages plus Dart.
 SOURCE_LANGUAGE_BY_EXTENSION = {**LANGUAGE_BY_EXTENSION, ".dart": "dart"}
@@ -65,24 +65,8 @@ def list_source_files(root: Path) -> list[Path]:
 
 
 def _git_files(root: Path) -> list[Path] | None:
-    try:
-        out = subprocess.run(
-            [
-                "git",
-                "-C",
-                str(root),
-                "ls-files",
-                "-z",
-                "--cached",
-                "--others",
-                "--exclude-standard",
-            ],
-            capture_output=True,
-            check=True,
-        ).stdout
-    except (OSError, subprocess.CalledProcessError):
-        return None
-    return [Path(p) for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
+    files = git_ls_files(root)  # hardened: never runs the repository's git hooks
+    return None if files is None else [Path(p) for p in files]
 
 
 def _walk(root: Path) -> list[Path]:
