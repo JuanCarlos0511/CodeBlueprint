@@ -92,6 +92,8 @@ Cambios de fondo respecto a v1:
 
 ### Modelo de datos
 
+> **Actualizado en F1 (contrato):** el modelo vigente está en `src/codeblueprint/models.py` y sus razones en `docs/adr/0004-symbol-model.md`: kinds normalizados más `field`, firma en todos los símbolos (los tipos conservan su palabra clave: `type Server struct`, `trait Shape`), `start_line` pasa a ser `line`, y `exported`/`doc` se posponen. El boceto de abajo queda como referencia histórica.
+
 ```python
 @dataclass(frozen=True)
 class Symbol:
@@ -201,7 +203,7 @@ Repos candidatos (se eligen en la Fase 0): uno por stack, por ejemplo una planti
 
 ## 5. CI/CD y publicación
 
-- **`ci.yml` (cada PR):** ruff, verificación de tipos (pyright o mypy), pytest en matriz Python 3.10–3.13 × Ubuntu/macOS/Windows y cobertura.
+- **`ci.yml` (cada PR):** ruff, verificación de tipos (pyright o mypy), pytest en matriz Python 3.11–3.14 × Ubuntu/macOS/Windows (3.11 mínimo: ADR-0002) y cobertura.
 - **`release.yml` (tag `v*`):** `uv build`, publicación en PyPI con **Trusted Publishing** (OIDC, sin tokens guardados en el repo) y GitHub Release con changelog.
 - **Nombre:** `codeblueprint` (libre en PyPI al 13 dic 2026; registrarlo pronto). Comando único: `codeblueprint scan` y `codeblueprint mcp`.
 - **Estructura:** `src/codeblueprint/`, `pyproject.toml` con entry point, `uv.lock`, **LICENSE (MIT)**, `CHANGELOG.md` y `CONTRIBUTING.md` ("cómo agregar un lenguaje").
@@ -217,6 +219,7 @@ Dejar en el repo la evidencia del flujo de trabajo:
   - 001: regex → tree-sitter.
   - 002: wheels oficiales vs language-pack.
   - 003: salida en texto vs JSON.
+  - 004: modelo de símbolos (kinds normalizados, firmas, campos).
 - PRs pequeños por fase con CI en verde.
 
 ---
@@ -230,16 +233,18 @@ Estimación con 10–15 horas por semana. **El MVP publicable (F0 + F1 con TS/Py
 - [ ] LICENSE MIT. Registrar `codeblueprint` en PyPI (release 0.0.1 vacío o TestPyPI).
 - [x] Fixtures de los 6 lenguajes actuales con los casos trampa (`tests/fixtures/`, formato y preguntas abiertas en su README).
 - [x] Medir la v1 (B1 y B2) y guardar la tabla: es el "antes" del README (`benchmarks/results/`).
-- [ ] Confirmar la versión mínima de Python que exigen las gramáticas. ADR-001 y ADR-002.
+- [x] Confirmar la versión mínima de Python que exigen las gramáticas: **3.11** (tree-sitter 0.27). ADR-001 y ADR-002 (hechos al arrancar F1).
 
 **Sale cuando:** `pytest` corre y la línea base de la v1 está en el repo.
 
 ### F1. Motor tree-sitter multilenguaje (1–1.5 semanas)
-- [ ] Descubrimiento de archivos: `git ls-files` y, si no hay git, `os.walk` con poda. Límites de tamaño, binarios y generados (`*.min.js`, lockfiles).
-- [ ] Registro de lenguajes: extensión → lenguaje → (gramática, query).
-- [ ] Queries nivel 1, **primero TS/TSX/JS y Python**, luego Go, Java, Rust, C# y Dart.
-- [ ] Modelos `Symbol` y `Package`, detección de paquetes por manifest y salida en texto y JSON.
-- [ ] Borrar `syntax_rules.txt`, `regex_loader.py` y los parsers regex cuando la v2 los supere en B1.
+Pasos (un PR cada uno, ramas `f1/...` hacia `v2`):
+- [ ] **F1.1 Contrato:** `models.py`, `docs/output-format.md`, ADR-001 a 004, fixtures reetiquetados con firmas de tipos y campos, línea base regenerada.
+- [ ] **F1.2 Descubrimiento y registro:** `git ls-files` y, si no hay git, `os.walk` con poda. Límites de tamaño, binarios y generados (`*.min.js`, lockfiles). Registro extensión → lenguaje → (gramática, query); lenguajes sin gramática a `unsupported`.
+- [ ] **F1.3 Motor + queries TS/TSX/JS y Python:** `engine.py` (único módulo que toca tree-sitter) y `queries/<lang>.scm`, hasta pasar sus fixtures.
+- [ ] **F1.4 Paquetes y salida:** detección por manifest, renderers de texto y JSON, `codeblueprint scan` pasa a la v2.
+- [ ] **F1.5 Go, Java, Rust y C#** (C# sin `tags.scm` de base). Dart después, cuando se resuelva su gramática (ADR-0002).
+- [ ] **F1.6 Cierre:** benchmark v2 vs v1 y borrar `src/codeblueprint/legacy/`.
 
 **Sale cuando:** presencia y tivotreact generan outlines completos y la v2 supera a la v1 en todos los fixtures.
 
