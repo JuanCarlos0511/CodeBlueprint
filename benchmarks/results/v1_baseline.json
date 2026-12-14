@@ -1,7 +1,7 @@
 {
   "meta": {
-    "date": "2026-12-13",
-    "commit": "d59c47a-dirty",
+    "date": "2026-12-14",
+    "commit": "a069759",
     "python": "3.12.14",
     "tiktoken": "0.14.0",
     "encoding": "o200k_base",
