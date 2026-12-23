@@ -26,7 +26,9 @@ def _sample() -> Outline:
     return Outline(
         root="repo",
         packages=(
-            Package(".", "package.json", ("typescript",), (Framework("Fastify", "4.28.1"),)),
+            Package(
+                ".", ("package.json",), (Framework("Fastify", "4.28.1"),), ("typescript",), {"c": 1}
+            ),
         ),
         files=(FileOutline("src/a.ts", "typescript", ".", (symbol,)),),
         unsupported={"dart": 2},
