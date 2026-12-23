@@ -259,7 +259,7 @@ Pasos (un PR cada uno, ramas `f1/...` hacia `v2`):
 - [x] **F1.4 Paquetes y salida:** detección por manifest (ADR-008), renderers de texto y JSON, `codeblueprint scan` pasa a la v2. Los lenguajes con gramática pero sin query (Go, Java, Rust y C# hasta F1.5) cuentan como `unsupported`, y los paquetes sin outline se muestran con su conteo. Presencia sale completa (337 archivos, 20 paquetes) en 0.26 s. El compilador de TypeScript queda como árbitro de B1 (`benchmarks/accuracy.py`).
 - [ ] **F1.4b Constantes exportadas** (PR aparte): nuevo kind `constant` con nombre y tipo, sin valor (`const authOptions: NextAuthOptions`). Hoy los esquemas, clientes de API y configuración no aparecen: 411 en TS/JS y 185 en Python en ocho repos; costaría ~3% más tokens. Las no exportadas quedan fuera.
 - [ ] **F1.5 Go, Java, Rust y C#** (C# sin `tags.scm` de base). Dart después, cuando se resuelva su gramática (ADR-0002).
-- [ ] **F1.6 Cierre:** benchmark v2 vs v1 y borrar `src/codeblueprint/legacy/`. Volver a medir la v1 sobre los fixtures finales (F1.3 y F1.5 añaden casos; la línea base publicada es la de `bb9235d`).
+- [ ] **F1.6 Cierre:** benchmark v2 vs v1 y borrar `src/codeblueprint/legacy/`. Volver a medir la v1 sobre los fixtures finales (F1.3 y F1.5 añaden casos; la línea base publicada es la de `429241e`).
 
 **Sale cuando:** presencia y tivotreact generan outlines completos y la v2 supera a la v1 en todos los fixtures.
 

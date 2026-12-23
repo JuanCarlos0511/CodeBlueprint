@@ -6,7 +6,7 @@
 ## Context
 
 v1 extracts functions with one regular expression per language and framework.
-Measured against the golden fixtures (baseline at commit `b04ae12`,
+Measured against the golden fixtures (baseline at commit `9264635`,
 `benchmarks/results/v1_baseline.md`), it finds 63% of functions and methods,
 47% of all symbols, with 80% precision. It reports control flow and call sites
 as functions (`if`, `for`, `new X(`), misses multi-line and generic

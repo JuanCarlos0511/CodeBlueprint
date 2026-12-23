@@ -1,7 +1,7 @@
 [project]
 name = "codeblueprint"
 version = "0.0.1"
-description = "Compact repository outlines for AI coding agents: symbols with signatures and line ranges, packages and HTTP routes."
+description = "Compact repository outlines for AI coding agents: every package, file and symbol, with signatures and exact line ranges."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "JuanCarlos0511" }]

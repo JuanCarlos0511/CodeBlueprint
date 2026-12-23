@@ -1,6 +1,6 @@
 # CodeBlueprint
 
-Context engineering tool for AI coding agents: it extracts a compact outline of a repository (structure, symbols with signatures, HTTP routes) so agents don't have to read every file. v1 is a regex-based engine, now kept in `src/codeblueprint/legacy/` only as the benchmark baseline. v2 replaces it with a tree-sitter engine and an MCP server.
+Context engineering tool for AI coding agents: it extracts a compact outline of a repository (packages, files, and symbols with signatures and line ranges) so agents don't have to read every file. HTTP routes are planned. v1 is a regex-based engine, now kept in `src/codeblueprint/legacy/` only as the benchmark baseline. v2 replaces it with a tree-sitter engine and an MCP server.
 
 **The plan, the v1 diagnosis and every agreed decision live in `docs/PLAN_V2.md`. Read it before starting any task.**
 
