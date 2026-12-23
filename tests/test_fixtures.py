@@ -86,8 +86,9 @@ def test_signatures_follow_the_rules(fixture: Fixture) -> None:
             sig = sym.signature
             assert sig, f"{where}: every symbol needs a signature"
             assert re.search(rf"(?<![\w$]){re.escape(sym.name)}(?![\w$])", sig), where
-            assert not re.search(r"\s{2,}|\n", sig), f"{where}: whitespace not normalised"
-            assert not re.search(r"[(\[] | [)\]]|,[)\]]|,$|;$", sig), f"{where}: bracket rule"
+            code = re.sub(r"'[^']*'|\"[^\"]*\"", "''", sig)  # string literals are verbatim
+            assert not re.search(r"\s{2,}|\n", code), f"{where}: whitespace not normalised"
+            assert not re.search(r"[(\[] | [)\],]|,[)\]]|,$|;$", code), f"{where}: bracket rule"
             if sym.kind in TYPE_KINDS:
                 assert re.match(rf"{TYPE_KEYWORDS}\b", sig), f"{where}: type keeps its keyword"
             if sym.kind == "field":

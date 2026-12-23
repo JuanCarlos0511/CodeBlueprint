@@ -1,5 +1,5 @@
 {
-  "description": "Python: dataclasses, nested classes, Protocol stubs, overloads, local functions, decorators, a docstring that contains code, and definitions inside try/except.",
+  "description": "Python: dataclasses, nested classes, Protocol stubs, overloads, local functions and classes, decorators, a docstring that contains code, conditional definitions, class attributes in every form, and unusual headers.",
   "files": {
     "service.py": {
       "language": "python",
@@ -38,6 +38,24 @@
         {"kind": "function", "name": "get_db", "container": null, "line": 8, "signature": "get_db()"},
         {"kind": "function", "name": "read_user", "container": null, "line": 16, "signature": "read_user(user_id: int, db=Depends(get_db)) -> dict"},
         {"kind": "function", "name": "create_user", "container": null, "line": 21, "signature": "create_user(payload: dict, db=Depends(get_db)) -> dict"}
+      ]
+    },
+    "settings.py": {
+      "language": "python",
+      "symbols": [
+        {"kind": "class", "name": "Settings", "container": null, "line": 8, "signature": "class Settings"},
+        {"kind": "field", "name": "host", "container": "Settings", "line": 9, "signature": "host"},
+        {"kind": "field", "name": "port", "container": "Settings", "line": 9, "signature": "port"},
+        {"kind": "field", "name": "debug", "container": "Settings", "line": 10, "signature": "debug"},
+        {"kind": "field", "name": "verbose", "container": "Settings", "line": 10, "signature": "verbose"},
+        {"kind": "field", "name": "names", "container": "Settings", "line": 11, "signature": "names: list[str]"},
+        {"kind": "field", "name": "sep", "container": "Settings", "line": 15, "signature": "sep: str"},
+        {"kind": "method", "name": "normalize", "container": "Settings", "line": 17, "signature": "normalize(self, path)"},
+        {"kind": "field", "name": "sep", "container": "Settings", "line": 20, "signature": "sep"},
+        {"kind": "class", "name": "Config", "container": "Settings", "line": 22, "signature": "class Config"},
+        {"kind": "field", "name": "frozen", "container": "Settings.Config", "line": 22, "signature": "frozen"},
+        {"kind": "method", "name": "url", "container": "Settings", "line": 24, "signature": "url(self, scheme=\"http\", *, path: str = \"/\") -> str"},
+        {"kind": "function", "name": "make_settings", "container": null, "line": 30, "signature": "make_settings(base: type[Settings] = Settings, labels: tuple[str, ...] = (\"a, b\", \"(c  d\"), /, **overrides: object) -> Settings"}
       ]
     }
   }
