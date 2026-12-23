@@ -1,0 +1,32 @@
+{
+  "description": "C#: interface, positional record, enum, struct, constructor, async generic returns, generic method with constraint, expression-bodied members and a nested class.",
+  "files": {
+    "UserService.cs": {
+      "language": "csharp",
+      "symbols": [
+        {"kind": "interface", "name": "IUserRepository", "container": null, "line": 11, "signature": "interface IUserRepository"},
+        {"kind": "method", "name": "FindAsync", "container": "IUserRepository", "line": 13, "signature": "Task<User?> FindAsync(int id, CancellationToken ct = default)"},
+        {"kind": "method", "name": "Add", "container": "IUserRepository", "line": 14, "signature": "void Add(User user)"},
+        {"kind": "class", "name": "User", "container": null, "line": 17, "signature": "record User(int Id, string Email)"},
+        {"kind": "enum", "name": "Role", "container": null, "line": 19, "signature": "enum Role"},
+        {"kind": "field", "name": "Admin", "container": "Role", "line": 21, "signature": "Admin"},
+        {"kind": "field", "name": "Member", "container": "Role", "line": 22, "signature": "Member"},
+        {"kind": "class", "name": "Point", "container": null, "line": 25, "signature": "struct Point"},
+        {"kind": "field", "name": "X", "container": "Point", "line": 27, "signature": "int X"},
+        {"kind": "field", "name": "Y", "container": "Point", "line": 28, "signature": "int Y"},
+        {"kind": "class", "name": "UserService", "container": null, "line": 31, "signature": "class UserService"},
+        {"kind": "field", "name": "_repo", "container": "UserService", "line": 33, "signature": "IUserRepository _repo"},
+        {"kind": "field", "name": "_cache", "container": "UserService", "line": 34, "signature": "Dictionary<int, User> _cache"},
+        {"kind": "method", "name": "UserService", "container": "UserService", "line": 36, "signature": "UserService(IUserRepository repo)"},
+        {"kind": "field", "name": "Name", "container": "UserService", "line": 41, "signature": "string Name { get; set; }"},
+        {"kind": "method", "name": "GetUserAsync", "container": "UserService", "line": 43, "signature": "Task<User?> GetUserAsync(int id, CancellationToken ct = default)"},
+        {"kind": "method", "name": "Get", "container": "UserService", "line": 57, "signature": "T Get<T>(string key) where T : class"},
+        {"kind": "method", "name": "Snapshot", "container": "UserService", "line": 62, "signature": "IReadOnlyDictionary<int, User> Snapshot()"},
+        {"kind": "method", "name": "Create", "container": "UserService", "line": 64, "signature": "User Create(int id, string email)"},
+        {"kind": "class", "name": "CacheEntry", "container": "UserService", "line": 71, "signature": "class CacheEntry"},
+        {"kind": "field", "name": "ExpiresAt", "container": "UserService.CacheEntry", "line": 73, "signature": "DateTime ExpiresAt { get; init; }"},
+        {"kind": "method", "name": "IsExpired", "container": "UserService.CacheEntry", "line": 75, "signature": "bool IsExpired(DateTime now)"}
+      ]
+    }
+  }
+}

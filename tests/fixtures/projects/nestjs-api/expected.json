@@ -1,0 +1,24 @@
+{
+  "description": "Minimal NestJS app: the only TypeScript stack v1 detects. Shows its method regex failing on decorated parameters and top-level functions.",
+  "packages": [
+    {"path": ".", "languages": ["typescript"], "frameworks": [["NestJS", "10.4.6"]]}
+  ],
+  "files": {
+    "src/main.ts": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "function", "name": "bootstrap", "container": null, "line": 4, "signature": "bootstrap(): Promise<void>"}
+      ]
+    },
+    "src/users/users.controller.ts": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "class", "name": "UsersController", "container": null, "line": 8, "signature": "class UsersController"},
+        {"kind": "method", "name": "constructor", "container": "UsersController", "line": 9, "signature": "constructor(private readonly usersService: UsersService)"},
+        {"kind": "method", "name": "findAll", "container": "UsersController", "line": 12, "signature": "findAll()"},
+        {"kind": "method", "name": "findOne", "container": "UsersController", "line": 17, "signature": "findOne(@Param('id') id: string)"},
+        {"kind": "method", "name": "create", "container": "UsersController", "line": 22, "signature": "create(@Body() dto: { email: string })"}
+      ]
+    }
+  }
+}

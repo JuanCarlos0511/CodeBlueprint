@@ -1,0 +1,55 @@
+{
+  "description": "npm-workspaces monorepo like presencia: framework-less root, Fastify API, React web app, shared TS library, a Python worker and a Flutter app without an outline. v1 picks one parser at the root and only reads .js/.mjs.",
+  "packages": [
+    {"path": ".", "languages": ["javascript"], "frameworks": []},
+    {"path": "apps/api", "languages": ["typescript"], "frameworks": [["Fastify", "4.28.1"]]},
+    {"path": "apps/mobile", "languages": [], "frameworks": [["Flutter", null]]},
+    {"path": "apps/web", "languages": ["typescript"], "frameworks": [["React", "18.3.1"]]},
+    {"path": "packages/shared", "languages": ["typescript"], "frameworks": []},
+    {"path": "services/worker", "languages": ["python"], "frameworks": []}
+  ],
+  "unsupported": {"dart": 1},
+  "files": {
+    "scripts/release.mjs": {
+      "language": "javascript",
+      "symbols": [
+        {"kind": "function", "name": "currentVersion", "container": null, "line": 5, "signature": "currentVersion()"},
+        {"kind": "function", "name": "bump", "container": null, "line": 9, "signature": "bump(version, part = 'patch')"}
+      ]
+    },
+    "apps/api/src/server.ts": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "interface", "name": "ProgressParams", "container": null, "line": 5, "signature": "interface ProgressParams"},
+        {"kind": "field", "name": "professorId", "container": "ProgressParams", "line": 6, "signature": "professorId: string"},
+        {"kind": "function", "name": "buildServer", "container": null, "line": 9, "signature": "buildServer(): FastifyInstance"},
+        {"kind": "function", "name": "registerSyncRoutes", "container": null, "line": 15, "signature": "registerSyncRoutes(app: FastifyInstance): void"},
+        {"kind": "function", "name": "getProgress", "container": null, "line": 22, "signature": "getProgress(request: FastifyRequest<{ Params: ProgressParams }>, reply: FastifyReply): Promise<void>"}
+      ]
+    },
+    "apps/web/src/App.tsx": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "type", "name": "Tab", "container": null, "line": 5, "signature": "type Tab = 'today' | 'history'"},
+        {"kind": "function", "name": "App", "container": null, "line": 7, "signature": "App(): JSX.Element"},
+        {"kind": "function", "name": "Header", "container": null, "line": 12, "signature": "Header({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void })"}
+      ]
+    },
+    "packages/shared/src/format.ts": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "function", "name": "formatDate", "container": null, "line": 2, "signature": "formatDate(date: Date, locale = 'es-MX'): string"},
+        {"kind": "function", "name": "pad", "container": null, "line": 6, "signature": "pad(n: number, width = 2): string"}
+      ]
+    },
+    "services/worker/worker.py": {
+      "language": "python",
+      "symbols": [
+        {"kind": "class", "name": "Job", "container": null, "line": 6, "signature": "class Job"},
+        {"kind": "method", "name": "__init__", "container": "Job", "line": 7, "signature": "__init__(self, name: str) -> None"},
+        {"kind": "method", "name": "run", "container": "Job", "line": 10, "signature": "run(self) -> bool"},
+        {"kind": "function", "name": "loop", "container": null, "line": 14, "signature": "loop(jobs: list[Job], interval: float = 1.0) -> None"}
+      ]
+    }
+  }
+}

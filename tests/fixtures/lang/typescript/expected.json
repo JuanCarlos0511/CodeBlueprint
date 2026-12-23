@@ -1,0 +1,105 @@
+{
+  "description": "TypeScript and TSX: NestJS-style service, plain utilities with overloads and arrow functions, React components and wrappers, class and interface members, namespaces and ambient declarations.",
+  "files": {
+    "users.service.ts": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "interface", "name": "UserRepository", "container": null, "line": 6, "signature": "interface UserRepository"},
+        {"kind": "method", "name": "findAll", "container": "UserRepository", "line": 7, "signature": "findAll(): Promise<User[]>"},
+        {"kind": "method", "name": "findById", "container": "UserRepository", "line": 8, "signature": "findById(id: string): Promise<User | undefined>"},
+        {"kind": "type", "name": "UserId", "container": null, "line": 11, "signature": "type UserId = string"},
+        {"kind": "enum", "name": "Role", "container": null, "line": 13, "signature": "enum Role"},
+        {"kind": "field", "name": "Admin", "container": "Role", "line": 14, "signature": "Admin"},
+        {"kind": "field", "name": "Member", "container": "Role", "line": 15, "signature": "Member"},
+        {"kind": "class", "name": "UsersService", "container": null, "line": 19, "signature": "class UsersService"},
+        {"kind": "field", "name": "cache", "container": "UsersService", "line": 20, "signature": "cache"},
+        {"kind": "method", "name": "constructor", "container": "UsersService", "line": 22, "signature": "constructor(private readonly repo: UserRepository)"},
+        {"kind": "method", "name": "findAll", "container": "UsersService", "line": 24, "signature": "findAll(): Promise<User[]>"},
+        {"kind": "method", "name": "findOne", "container": "UsersService", "line": 32, "signature": "findOne(id: string): User | undefined"},
+        {"kind": "method", "name": "getUser", "container": "UsersService", "line": 39, "signature": "getUser(id: string): Promise<User>"},
+        {"kind": "method", "name": "create", "container": "UsersService", "line": 47, "signature": "create(dto: CreateUserDto, role: Role = Role.Member): Promise<User>"},
+        {"kind": "method", "name": "normalize", "container": "UsersService", "line": 56, "signature": "normalize(email: string): string"},
+        {"kind": "class", "name": "BaseWorker", "container": null, "line": 61, "signature": "class BaseWorker<T>"},
+        {"kind": "method", "name": "load", "container": "BaseWorker", "line": 62, "signature": "load(): Promise<T[]>"},
+        {"kind": "method", "name": "run", "container": "BaseWorker", "line": 64, "signature": "run(): void"},
+        {"kind": "method", "name": "pending", "container": "BaseWorker", "line": 70, "signature": "pending(): boolean"},
+        {"kind": "method", "name": "tick", "container": "BaseWorker", "line": 74, "signature": "tick(): void"}
+      ]
+    },
+    "utils.ts": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "function", "name": "parse", "container": null, "line": 4, "signature": "parse(input: string): number"},
+        {"kind": "function", "name": "parse", "container": null, "line": 5, "signature": "parse(input: number): string"},
+        {"kind": "function", "name": "parse", "container": null, "line": 6, "signature": "parse(input: string | number): string | number"},
+        {"kind": "function", "name": "groupBy", "container": null, "line": 10, "signature": "groupBy<T, K extends keyof T>(items: readonly T[], key: K): Map<T[K], T[]>"},
+        {"kind": "function", "name": "sleep", "container": null, "line": 23, "signature": "sleep(ms: number): Promise<void>"},
+        {"kind": "function", "name": "retry", "container": null, "line": 26, "signature": "retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T>"},
+        {"kind": "function", "name": "createClient", "container": null, "line": 48, "signature": "createClient(baseUrl: string = config.baseUrl)"}
+      ]
+    },
+    "UserCard.tsx": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "interface", "name": "UserCardProps", "container": null, "line": 6, "signature": "interface UserCardProps"},
+        {"kind": "field", "name": "user", "container": "UserCardProps", "line": 7, "signature": "user: User"},
+        {"kind": "field", "name": "onSelect", "container": "UserCardProps", "line": 8, "signature": "onSelect?: (id: string) => void"},
+        {"kind": "type", "name": "Status", "container": null, "line": 11, "signature": "type Status = 'idle' | 'loading' | 'error'"},
+        {"kind": "function", "name": "UserCard", "container": null, "line": 13, "signature": "UserCard({ user, onSelect }: UserCardProps): JSX.Element"},
+        {"kind": "function", "name": "UserList", "container": null, "line": 22, "signature": "UserList({ users })"},
+        {"kind": "function", "name": "useUsers", "container": null, "line": 37, "signature": "useUsers(url: string): { users: User[]; status: Status }"},
+        {"kind": "class", "name": "ErrorBoundary", "container": null, "line": 50, "signature": "class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }>"},
+        {"kind": "field", "name": "state", "container": "ErrorBoundary", "line": 51, "signature": "state"},
+        {"kind": "method", "name": "getDerivedStateFromError", "container": "ErrorBoundary", "line": 53, "signature": "getDerivedStateFromError(): { failed: boolean }"},
+        {"kind": "method", "name": "render", "container": "ErrorBoundary", "line": 57, "signature": "render(): ReactNode"}
+      ]
+    },
+    "members.ts": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "class", "name": "AttendanceController", "container": null, "line": 6, "signature": "class AttendanceController"},
+        {"kind": "field", "name": "#instances", "container": "AttendanceController", "line": 7, "signature": "#instances"},
+        {"kind": "field", "name": "room", "container": "AttendanceController", "line": 8, "signature": "room?: string"},
+        {"kind": "field", "name": "total", "container": "AttendanceController", "line": 9, "signature": "total!: number"},
+        {"kind": "method", "name": "constructor", "container": "AttendanceController", "line": 16, "signature": "constructor()"},
+        {"kind": "method", "name": "constructor", "container": "AttendanceController", "line": 17, "signature": "constructor(total: number)"},
+        {"kind": "method", "name": "constructor", "container": "AttendanceController", "line": 18, "signature": "constructor(total = 0)"},
+        {"kind": "method", "name": "save", "container": "AttendanceController", "line": 22, "signature": "save(request: FastifyRequest, reply: FastifyReply): Promise<void>"},
+        {"kind": "method", "name": "onError", "container": "AttendanceController", "line": 27, "signature": "onError(error)"},
+        {"kind": "method", "name": "size", "container": "AttendanceController", "line": 31, "signature": "get size(): number"},
+        {"kind": "method", "name": "size", "container": "AttendanceController", "line": 35, "signature": "set size(value: number)"},
+        {"kind": "method", "name": "find", "container": "AttendanceController", "line": 39, "signature": "find?(id: string, limit?: number): string[]"},
+        {"kind": "method", "name": "[Symbol.iterator]", "container": "AttendanceController", "line": 41, "signature": "[Symbol.iterator](): Iterator<number>"},
+        {"kind": "method", "name": "#reset", "container": "AttendanceController", "line": 45, "signature": "#reset(): void"},
+        {"kind": "interface", "name": "Repository", "container": null, "line": 48, "signature": "interface Repository<T> extends Iterable<T>"},
+        {"kind": "field", "name": "size", "container": "Repository", "line": 52, "signature": "size: number"},
+        {"kind": "method", "name": "ready", "container": "Repository", "line": 53, "signature": "get ready(): boolean"},
+        {"kind": "method", "name": "remove", "container": "Repository", "line": 54, "signature": "remove?(id: string): void"},
+        {"kind": "field", "name": "on", "container": "Repository", "line": 55, "signature": "on: (event: 'change' | 'error', listener: () => void) => void"}
+      ]
+    },
+    "namespaces.ts": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "interface", "name": "Options", "container": "Format", "line": 4, "signature": "interface Options"},
+        {"kind": "field", "name": "locale", "container": "Format.Options", "line": 5, "signature": "locale: string"},
+        {"kind": "function", "name": "date", "container": "Format", "line": 8, "signature": "date(value: Date, options: Options): string"},
+        {"kind": "function", "name": "cents", "container": "Format.Money", "line": 13, "signature": "cents(amount: number): number"},
+        {"kind": "interface", "name": "Window", "container": null, "line": 18, "signature": "interface Window"},
+        {"kind": "field", "name": "analytics", "container": "Window", "line": 19, "signature": "analytics: string"},
+        {"kind": "function", "name": "load", "container": null, "line": 24, "signature": "load(): string"},
+        {"kind": "function", "name": "legacyInit", "container": null, "line": 27, "signature": "legacyInit(selector: string): void"}
+      ]
+    },
+    "Button.tsx": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "type", "name": "ButtonProps", "container": null, "line": 8, "signature": "type ButtonProps = React.ComponentProps<'button'> & { size?: 'sm' | 'lg' }"},
+        {"kind": "function", "name": "Button", "container": null, "line": 10, "signature": "Button({ size = 'sm', ...props }, ref)"},
+        {"kind": "function", "name": "Avatar", "container": null, "line": 14, "signature": "Avatar({ url }: { url: string }): JSX.Element"},
+        {"kind": "function", "name": "Row", "container": null, "line": 18, "signature": "Row(props, ref)"},
+        {"kind": "function", "name": "Badge", "container": null, "line": 22, "signature": "Badge(props)"}
+      ]
+    }
+  }
+}

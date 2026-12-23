@@ -1,0 +1,27 @@
+{
+  "description": "Java (Spring-style controller): constructors, annotated parameters, generic methods with throws, nested record, interface and enum.",
+  "files": {
+    "UserController.java": {
+      "language": "java",
+      "symbols": [
+        {"kind": "class", "name": "UserController", "container": null, "line": 15, "signature": "class UserController"},
+        {"kind": "field", "name": "service", "container": "UserController", "line": 17, "signature": "UserService service"},
+        {"kind": "method", "name": "UserController", "container": "UserController", "line": 19, "signature": "UserController(UserService service)"},
+        {"kind": "method", "name": "list", "container": "UserController", "line": 24, "signature": "List<UserDto> list(@RequestParam(defaultValue = \"0\") int page)"},
+        {"kind": "method", "name": "get", "container": "UserController", "line": 32, "signature": "ResponseEntity<UserDto> get(@PathVariable long id)"},
+        {"kind": "method", "name": "create", "container": "UserController", "line": 43, "signature": "ResponseEntity<Map<String, Object>> create(@RequestBody UserDto dto, @RequestHeader(\"X-Request-Id\") String requestId)"},
+        {"kind": "method", "name": "max", "container": "UserController", "line": 50, "signature": "<T extends Comparable<T>> T max(List<T> items) throws IllegalStateException"},
+        {"kind": "class", "name": "UserDto", "container": "UserController", "line": 63, "signature": "record UserDto(long id, String email)"},
+        {"kind": "method", "name": "domain", "container": "UserController.UserDto", "line": 64, "signature": "String domain()"},
+        {"kind": "interface", "name": "UserService", "container": "UserController", "line": 69, "signature": "interface UserService"},
+        {"kind": "method", "name": "findAll", "container": "UserController.UserService", "line": 70, "signature": "List<UserDto> findAll(int page)"},
+        {"kind": "method", "name": "findById", "container": "UserController.UserService", "line": 72, "signature": "Optional<UserDto> findById(long id)"},
+        {"kind": "method", "name": "save", "container": "UserController.UserService", "line": 74, "signature": "UserDto save(UserDto dto)"},
+        {"kind": "enum", "name": "Status", "container": "UserController", "line": 77, "signature": "enum Status"},
+        {"kind": "field", "name": "ACTIVE", "container": "UserController.Status", "line": 78, "signature": "ACTIVE"},
+        {"kind": "field", "name": "BLOCKED", "container": "UserController.Status", "line": 79, "signature": "BLOCKED"},
+        {"kind": "method", "name": "isActive", "container": "UserController.Status", "line": 81, "signature": "boolean isActive()"}
+      ]
+    }
+  }
+}

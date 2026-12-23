@@ -1,0 +1,8 @@
+{
+  "name": "codeblueprint-typescript-oracle",
+  "description": "Benchmark-only: the TypeScript compiler as an independent referee of the engine.",
+  "private": true,
+  "dependencies": {
+    "typescript": "5.9.3"
+  }
+}

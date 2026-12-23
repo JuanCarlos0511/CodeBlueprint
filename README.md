@@ -1,95 +1,216 @@
-# Code Skeletonizer
+# CodeBlueprint
 
-**Code Skeletonizer** es una herramienta de análisis estático pura en Python (cero dependencias externas) diseñada para extraer la "columna vertebral" estructural de cualquier proyecto de software. 
+Compact repository outlines for AI coding agents: symbols with signatures and line ranges, packages and HTTP routes.
 
-Escanea tu código fuente, detecta automáticamente el lenguaje y framework utilizado (ej. NestJS, FastAPI, Spring Boot), construye un árbol del sistema de archivos y extrae todas las firmas de funciones/métodos (incluyendo tipos de retorno) hacia un archivo JSON ultraligero.
+> **Status: pre-alpha.** `codeblueprint scan` already outlines TypeScript,
+> JavaScript and Python repositories. The MCP server and the first release on PyPI
+> come next. Features below are marked **available** or **planned**; see the
+> [Roadmap](#roadmap). The original version, based on regular expressions (v1), is
+> kept under the tag
+> [`legacy-v1`](https://github.com/JuanCarlos0511/CodeBlueprint/tree/legacy-v1).
 
-**Casos de Uso Principales:**
-- Entregar un contexto estructural limpio a **LLMs** (Modelos de Lenguaje) sin saturar la ventana de tokens con código fuente.
-- Mapear bases de código desconocidas rápidamente.
-- Automatizar la documentación arquitectónica de alto nivel.
+## Table of contents
 
----
+- [Why](#why)
+- [What the output looks like](#what-the-output-looks-like)
+- [Quick start](#quick-start)
+- [Security model](#security-model)
+- [Supported languages and frameworks](#supported-languages-and-frameworks)
+- [How it works](#how-it-works)
+- [Benchmarks](#benchmarks)
+- [Roadmap](#roadmap)
+- [How this project is built](#how-this-project-is-built)
+- [Contributing](#contributing)
+- [License](#license)
 
-## Características
+## Why
 
-- **Cero dependencias externas**: Escrito usando únicamente la Standard Library de Python.
-- **Detección Automática de Frameworks**: Identifica si es vainilla o si usa frameworks pesados (Express, NestJS, FastAPI, Django, Actix, Spring Boot, Gin).
-- **Arquitectura**: Basado en *Strategy*, *Chain of Responsibility* y *Factory* para permitir la adición de nuevos lenguajes con solo crear un archivo.
-- **Filtrado Inteligente**: Ignora automáticamente directorios pesados (`node_modules`, `.git`, `__pycache__`, `target`, `venv`, etc.).
+To answer "where is X handled?", a coding agent either reads files until it finds
+out, which spends context on code it does not need, or works from a map of the
+repository. CodeBlueprint produces that map: every package, every file and every
+class, function, method and field, with its signature and the exact lines it
+spans, so the agent can open only the part it needs.
 
----
+v2 exists because the v1 map was unreliable. On the hand-labelled
+[golden fixtures](tests/fixtures/README.md), v1 finds 63% of functions and
+methods and reports control flow such as `if` as functions. In multi-language
+repositories it picks one parser for the whole tree, so TypeScript, TSX and
+monorepos go unread (see [Benchmarks](#benchmarks)).
 
-## Instalación y Requisitos
+## What the output looks like
 
-Requiere **Python 3.8 o superior**.
+Text is the default because it costs about 4x fewer tokens than indented JSON
+([ADR-0003](docs/adr/0003-text-output-for-agents.md)); JSON is available for
+integrations. An excerpt of a real scan of a
+[small monorepo](tests/fixtures/projects/monorepo):
+
+```text
+# acme · 5 files · typescript 3, javascript 1, python 1 · not outlined: dart 1
+
+## apps/api (typescript · Fastify 4.28.1)
+apps/api/src/server.ts
+  interface ProgressParams :5-7
+    professorId: string :6
+  fn buildServer(): FastifyInstance :9-13
+  fn registerSyncRoutes(app: FastifyInstance): void :15-20
+
+## apps/mobile (Flutter) · not outlined: dart 1
+
+## services/worker (python)
+services/worker/worker.py
+  class Job :6-11
+    __init__(self, name: str) -> None :7-8
+    run(self) -> bool :10-11
+```
+
+Each symbol ends with the lines it spans, so an agent can read exactly that
+part. What has no outline is counted instead of left out in silence. Full
+specification: [docs/output-format.md](docs/output-format.md).
+
+## Quick start
+
+Requirements: Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-# 1. Clonar el repositorio
 git clone https://github.com/JuanCarlos0511/CodeBlueprint.git
 cd CodeBlueprint
+uv sync
+uv run codeblueprint scan path/to/your/project                  # text to stdout
+uv run codeblueprint scan path/to/your/project -o outline.txt   # or to a file
+uv run codeblueprint scan path/to/your/project --format json
 ```
 
+Planned for the first release (0.1.0): install with `uvx codeblueprint`, and an
+MCP server started with `uvx codeblueprint mcp` for Claude Code, Codex and
+Gemini CLI.
 
-## Uso Rápido
+## Security model
 
-Para escanear un proyecto, simplemente ejecuta el módulo pasándole la ruta:
+CodeBlueprint is meant to be pointed at any repository, including untrusted
+ones. These are design guarantees for v2; each one gets a test before the first
+release.
+
+| Guarantee | How |
+|---|---|
+| **Never runs repository code** | Files are parsed, never imported, built or executed. When git lists files, repository-configured hooks such as `core.fsmonitor` are disabled (a plain `git ls-files` runs them). |
+| **No network access** | Grammars ship as pinned wheels installed with the package; nothing is downloaded at run time ([ADR-0002](docs/adr/0002-official-grammar-wheels.md)). |
+| **Read-only** | The scanned tree is never written to. `scan -o` writes only the file you name. |
+| **Stays inside the root** | The MCP server will reject paths that leave the allowed root, including through `..` or symlinks. |
+
+The benchmark tooling in `benchmarks/` is development-only: it clones public
+repositories, downloads tokenizer data and uses Node.js, and it is not part of the
+installed package.
+
+## Supported languages and frameworks
+
+| Language | Extensions | Status |
+|---|---|---|
+| TypeScript, TSX | `.ts` `.tsx` `.mts` `.cts` | Tier 1 · available |
+| JavaScript, JSX | `.js` `.jsx` `.mjs` `.cjs` | Tier 1 · available |
+| Python | `.py` `.pyi` | Tier 1 · available |
+| Go, Java, Rust, C# | `.go` `.java` `.rs` `.cs` | Tier 1 · planned |
+| Dart | `.dart` | Tier 1 · planned (grammar packaging still open) |
+| Other languages with a tree-sitter grammar | | Tier 2 · planned: names, kinds and lines from the grammar's own `tags.scm` |
+
+**Tier 1** means signatures, containers, fields and line ranges, verified by a
+golden fixture suite. Files in languages without an outline are counted in the
+output, so nothing disappears silently.
+
+**Frameworks (available):** each package shows the frameworks its manifests
+declare, with their versions: Next.js, Nuxt, Expo, React Native, React, Vue,
+Angular, Astro, NestJS, Fastify, Express, Hono, Koa, FastAPI, Django, Flask, Gin,
+Echo, Fiber, Chi, Actix Web, Axum, Rocket, Spring Boot and Flutter
+([ADR-0008](docs/adr/0008-packages-from-manifests.md)).
+
+**Routes and components (planned):** Express, Fastify, NestJS, Next.js App
+Router, FastAPI, React and Flutter first; then Spring, Gin, Django and Actix.
+
+## How it works
+
+1. **Discovery:** lists files with `git ls-files` (respecting `.gitignore`) or
+   a pruned directory walk, and decides the language of each file by its
+   extension or shebang. Vendored, generated, binary and oversized files are
+   counted and skipped.
+2. **Language packs:** each language is a tree-sitter grammar plus a query file
+   (`queries/<language>.scm`), not a Python class. Adding a language means adding
+   a dependency, a query and golden fixtures.
+3. **Packages:** each file belongs to the closest directory with a manifest
+   (`package.json`, `pyproject.toml`, `go.mod`...), which also says what
+   frameworks it uses. A monorepo is outlined package by package.
+4. **Output:** one data model ([`models.py`](src/codeblueprint/models.py)),
+   rendered as text or JSON.
+
+Planned: an MCP server over the same model, and framework enrichers that add routes
+and components to the symbols.
+
+Design decisions and their alternatives are recorded as ADRs in [docs/adr](docs/adr).
+
+## Benchmarks
+
+Numbers come from [`benchmarks/`](benchmarks/README.md), which explains how to
+reproduce them.
+
+**Accuracy of the new engine.** Compared symbol by symbol with independent parsers
+(`ast` for Python, the TypeScript compiler for TypeScript and JavaScript), it finds
+the same 1,451 symbols in the four public repositories below that use those
+languages, with the same signatures and lines, and no others.
+
+**v1 baseline** (the engine being replaced), on the golden fixtures:
+
+| Symbols | Precision | Recall, functions and methods | Recall, all symbols | Exact line |
+|--:|--:|--:|--:|--:|
+| 185 | 80% | 63% | 38% | 71% |
+
+And on public repositories, pinned by commit:
+
+| Repository | Stack | Source files v1 outlines |
+|---|---|--:|
+| fastapi/full-stack-fastapi-template | FastAPI + React/TS | 31 of 152 (no TypeScript) |
+| lujakob/nestjs-realworld-example-app | NestJS | 20 of 36 |
+| gothinkster/node-express-realworld-example-app | Express/TS | 0 of 39 |
+| spring-projects/spring-petclinic | Spring Boot | 43 of 50 |
+| gothinkster/golang-gin-realworld-example-app | Gin | 18 of 21 |
+| shadcn-ui/taxonomy | Next.js | 0 of 131 |
+
+The full comparison of v1 and v2, with token counts, comes with the evaluation, before
+the first release. Tables of v1:
+[benchmarks/results/v1_baseline.md](benchmarks/results/v1_baseline.md).
+
+## Roadmap
+
+| Step | Scope | Status |
+|---|---|---|
+| Engine | tree-sitter engine for TypeScript, JavaScript and Python, packages, text and JSON | Done |
+| Continuous integration | The tests run on every pull request | Next |
+| Constants | Exported constants as symbols | Planned |
+| MCP server | `get_overview`, `get_outline` and `find_symbol` for coding agents | Planned |
+| Evaluation | The same questions with and without the server: right answers, tokens, tool calls | Planned |
+| Release 0.1.0 | PyPI and setup guides for Claude Code, Codex and Gemini CLI | Planned |
+| Later | Go, Java, Rust, C# and Dart; HTTP routes and components | Planned |
+
+## How this project is built
+
+CodeBlueprint is developed with an AI coding agent (Claude Code) under explicit
+rules, and the evidence lives in the repository: the working rules in
+[CLAUDE.md](CLAUDE.md), contracts written before code
+([output format](docs/output-format.md), [fixtures](tests/fixtures/README.md)),
+decisions recorded as [ADRs](docs/adr), and one small pull request per step.
+
+## Contributing
+
+Issues and pull requests are welcome. For questions, open an issue.
+
 ```bash
-python -m skeletonizer.main --path /ruta/a/tu/proyecto
+uv sync                      # environment with dev tools
+uv run pytest                # tests, including the golden fixtures
+uv run ruff check            # lint
+uv run ruff format --check   # formatting
 ```
 
-Para activar una salida detallada en consola (logging) y definir el nombre del JSON de salida:
-```bash
-python -m skeletonizer.main --path ./mi_backend --output resumen_backend.json --verbose
-```
+Every behaviour change comes with golden-fixture tests. The fixture format, and
+what counts as a symbol in each language, are in
+[tests/fixtures/README.md](tests/fixtures/README.md).
 
-Para ver todos los parsers registrados y su orden de prioridad:
-```bash
-python -m skeletonizer.main --list-parsers
-```
+## License
 
----
-
-## Ejemplo de Salida (JSON)
-
-Al ejecutar sobre un proyecto Express simple, la herramienta genera un JSON como este:
-
-```json
-{
-  "project_root": "sample_express_project",
-  "detected_environment": {
-    "language": "JavaScript",
-    "framework": "Express",
-    "version": "4.18.2"
-  },
-  "folder_structure": {
-    "src": { "index.js": null }
-  },
-  "skeleton": [
-    {
-      "file": "src/index.js",
-      "functions": [
-        { "name": "getAllUsers", "return_type": "unknown", "line": 16 },
-        { "name": "createUser", "return_type": "unknown", "line": 26 }
-      ]
-    }
-  ]
-}
-```
-
-Para ver ejemplos completos y detallados, revisa la carpeta [`examples/`](examples/).
-
----
-
-## Limitaciones Conocidas
-
-- **Proyectos Monorepo Multilenguaje:** Actualmente, el orquestador se detiene al encontrar el primer Framework principal del directorio raíz. En un monorepo complejo (ej. Backend en Go y Frontend en React en la misma raíz), detectará solo uno de ellos. *Solución:* Ejecutar la herramienta individualmente sobre cada subcarpeta.
-- **Análisis Basado en Expresiones Regulares:** Aunque rápido y ligero, las Regex pueden equivocarse en casos de sintaxis extremadamente compleja, macros (en Rust), o código fuertemente ofuscado.
-- **Extracción de Variables:** La herramienta extrae funciones, métodos y sus tipos de retorno. No extrae firmas de clases vacías ni variables globales a menos que formen parte de una *Arrow Function* (JS/TS).
-
----
-
-## Documentación Adicional
-
-- ¿Quieres entender cómo funciona internamente? Revisa la **[Arquitectura (ARCHITECTURE.md)](ARCHITECTURE.md)**.
-- ¿Quieres agregar soporte para un nuevo lenguaje? Lee **[Cómo Extender (EXTENDING.md)](EXTENDING.md)**.
+[MIT](LICENSE) © 2026 JuanCarlos0511

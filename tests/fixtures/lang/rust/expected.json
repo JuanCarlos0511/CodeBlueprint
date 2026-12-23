@@ -1,0 +1,26 @@
+{
+  "description": "Rust: trait with and without default bodies, struct, enum, type alias, inherent and trait impls, lifetimes, where clauses, impl Trait returns and async fns.",
+  "files": {
+    "shapes.rs": {
+      "language": "rust",
+      "symbols": [
+        {"kind": "interface", "name": "Shape", "container": null, "line": 11, "signature": "trait Shape"},
+        {"kind": "method", "name": "area", "container": "Shape", "line": 12, "signature": "area(&self) -> f64"},
+        {"kind": "method", "name": "name", "container": "Shape", "line": 13, "signature": "name(&self) -> String"},
+        {"kind": "class", "name": "Circle", "container": null, "line": 19, "signature": "struct Circle"},
+        {"kind": "field", "name": "radius", "container": "Circle", "line": 20, "signature": "radius: f64"},
+        {"kind": "enum", "name": "Kind", "container": null, "line": 23, "signature": "enum Kind"},
+        {"kind": "field", "name": "Round", "container": "Kind", "line": 24, "signature": "Round"},
+        {"kind": "field", "name": "Polygon", "container": "Kind", "line": 25, "signature": "Polygon { sides: u32 }"},
+        {"kind": "type", "name": "Registry", "container": null, "line": 28, "signature": "type Registry = HashMap<String, Box<dyn Shape>>"},
+        {"kind": "method", "name": "new", "container": "Circle", "line": 31, "signature": "new(radius: f64) -> Self"},
+        {"kind": "method", "name": "scaled", "container": "Circle", "line": 35, "signature": "scaled(&self, factor: f64) -> Result<Circle, String>"},
+        {"kind": "method", "name": "area", "container": "Circle", "line": 44, "signature": "area(&self) -> f64"},
+        {"kind": "method", "name": "fmt", "container": "Circle", "line": 50, "signature": "fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result"},
+        {"kind": "function", "name": "largest", "container": null, "line": 55, "signature": "largest<'a, T>(items: &'a [T]) -> Option<&'a T> where T: PartialOrd"},
+        {"kind": "function", "name": "evens", "container": null, "line": 68, "signature": "evens(limit: u32) -> impl Iterator<Item = u32>"},
+        {"kind": "function", "name": "fetch_all", "container": null, "line": 72, "signature": "fetch_all(urls: Vec<String>, retries: usize) -> Result<Vec<String>, Box<dyn std::error::Error>>"}
+      ]
+    }
+  }
+}

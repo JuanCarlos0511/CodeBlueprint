@@ -20,18 +20,18 @@ RETURN_TYPE: unknown
 *Nota: Ruby no tiene tipos de retorno explícitos tradicionales en el vanilla definition, por lo que usaremos `unknown`.*
 
 ### Paso 2: Crear el Archivo del Parser
-Crea un directorio para el lenguaje si no existe: `skeletonizer/languages/ruby/`.
+Crea un directorio para el lenguaje si no existe: `src/codeblueprint/legacy/languages/ruby/`.
 Crea el archivo `vanilla_parser.py`:
 
 ```python
 """
-skeletonizer/languages/ruby/vanilla_parser.py
+src/codeblueprint/legacy/languages/ruby/vanilla_parser.py
 Parser para proyectos Ruby vainilla.
 """
 from typing import List
-from skeletonizer.core.base_parser import BaseParser
-from skeletonizer.core.models import FunctionModel
-from skeletonizer.core.registry import register_parser
+from codeblueprint.legacy.core.base_parser import BaseParser
+from codeblueprint.legacy.core.models import FunctionModel
+from codeblueprint.legacy.core.registry import register_parser
 import re
 
 @register_parser
@@ -73,16 +73,16 @@ class RubyVanillaParser(BaseParser):
 
 ### Paso 3: Registrar el Paquete
 Para que la auto-registración (`@register_parser`) tome efecto en la CLI, el archivo debe ser importado.
-1. Crea/Edita `skeletonizer/languages/ruby/__init__.py`:
+1. Crea/Edita `src/codeblueprint/legacy/languages/ruby/__init__.py`:
    ```python
-   from skeletonizer.languages.ruby.vanilla_parser import RubyVanillaParser
+   from codeblueprint.legacy.languages.ruby.vanilla_parser import RubyVanillaParser
    __all__ = ["RubyVanillaParser"]
    ```
-2. Agrégalo al paquete general de lenguajes editando `skeletonizer/languages/__init__.py`:
+2. Agrégalo al paquete general de lenguajes editando `src/codeblueprint/legacy/languages/__init__.py`:
    ```python
    # Agregar esto al final del archivo:
-   import skeletonizer.languages.ruby  # noqa: F401
+   import codeblueprint.legacy.languages.ruby  # noqa: F401
    ```
 
 ### ¡Es todo!
-Al ejecutar `python -m skeletonizer.main --list-parsers`, `RubyVanillaParser` ya aparecerá en la lista y evaluará correctamente el código Ruby. Cero modificaciones al ciclo principal del Skeletonizer.
+Al ejecutar `python -m codeblueprint.legacy.main --list-parsers`, `RubyVanillaParser` ya aparecerá en la lista y evaluará correctamente el código Ruby. Cero modificaciones al ciclo principal del Skeletonizer.

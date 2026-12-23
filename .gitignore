@@ -34,3 +34,13 @@ build/
 # OS specific files
 .DS_Store
 Thumbs.db
+
+# Tooling caches
+.ruff_cache/
+.pytest_cache/
+
+# Benchmark: cloned third-party repos and scratch output (results/ is committed)
+benchmarks/.cache/
+
+# Benchmark: the TypeScript compiler (npm ci --prefix benchmarks/typescript)
+benchmarks/typescript/node_modules/
