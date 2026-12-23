@@ -19,9 +19,12 @@ signatures are written is defined in `tests/fixtures/README.md`.
   "generator": "codeblueprint 0.1.0",
   "root": "acme",
   "packages": [
-    {"path": ".", "manifest": "package.json", "languages": ["javascript"], "frameworks": []},
-    {"path": "apps/api", "manifest": "package.json", "languages": ["typescript"],
-     "frameworks": [{"name": "Fastify", "version": "4.28.1"}]}
+    {"path": ".", "manifests": ["package.json"], "languages": ["javascript"],
+     "frameworks": [], "unsupported": {}},
+    {"path": "apps/api", "manifests": ["package.json"], "languages": ["typescript"],
+     "frameworks": [{"name": "Fastify", "version": "4.28.1"}], "unsupported": {}},
+    {"path": "apps/mobile", "manifests": ["pubspec.yaml"], "languages": [],
+     "frameworks": [{"name": "Flutter", "version": null}], "unsupported": {"dart": 1}}
   ],
   "files": [
     {
@@ -39,7 +42,7 @@ signatures are written is defined in `tests/fixtures/README.md`.
       ]
     }
   ],
-  "unsupported": {"dart": 132},
+  "unsupported": {"dart": 1},
   "skipped": {"too_large": 1}
 }
 ```
@@ -47,17 +50,18 @@ signatures are written is defined in `tests/fixtures/README.md`.
 | Key | Meaning |
 |---|---|
 | `schema_version` | Bumped only on breaking changes (a key renamed or removed). New keys may appear at any time. |
-| `packages` | Directories with a manifest (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle(.kts)`, `*.csproj`, `pubspec.yaml`). Every file belongs to its nearest one. If the root has no manifest, a package `"."` with `"manifest": null` collects the files outside any package. |
+| `packages` | Directories with a manifest (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle(.kts)`, `*.csproj`, `pubspec.yaml`), sorted by path. Every file belongs to its nearest one. If the root has no manifest, a package `"."` with no `manifests` collects the files outside any other package. |
+| `frameworks` | Known frameworks among the dependencies that the package's manifests declare. `version` is the declared one without range operators, or `null` when no number is declared (ADR-0008). |
 | `files` | Every file in a supported language, sorted by path, including files with no symbols. |
 | `partial` | `true` when a syntax error, or valid syntax the grammar does not know, may have hidden or misplaced symbols: read the file itself. A one-line error inside a function body does not count, because bodies are not outlined. |
 | `symbols` | Sorted by `line`. Fields as in `Symbol`: `kind` is one of `class`, `interface`, `type`, `enum`, `function`, `method`, `field`. |
-| `unsupported` | Files in a recognised programming language that has no grammar yet, counted per language. |
-| `skipped` | Files left out on purpose, counted per reason: `vendored`, `generated`, `too_large`, `binary`, `symlink`. |
+| `unsupported` | Files in a recognised programming language that has no outline yet, counted per language: in total, and in each package. |
+| `skipped` | Files left out, counted per reason: `vendored`, `generated`, `too_large`, `binary`, `symlink`, `unreadable`. |
 
 ## Text
 
 ```text
-# acme · 6 files · typescript 4, javascript 1, python 1 · not outlined: dart 132
+# acme · 5 files · typescript 3, javascript 1, python 1 · not outlined: dart 1
 
 ## . (javascript)
 scripts/release.mjs
@@ -72,6 +76,19 @@ apps/api/src/server.ts
   fn registerSyncRoutes(app: FastifyInstance): void :15-20
   fn getProgress(request: FastifyRequest<{ Params: ProgressParams }>, reply: FastifyReply): Promise<void> :22-27
 
+## apps/mobile (Flutter) · not outlined: dart 1
+
+## apps/web (typescript · React 18.3.1)
+apps/web/src/App.tsx
+  type Tab = 'today' | 'history' :5
+  fn App(): JSX.Element :7-10
+  fn Header({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) :12-21
+
+## packages/shared (typescript)
+packages/shared/src/format.ts
+  fn formatDate(date: Date, locale = 'es-MX'): string :2-4
+  fn pad(n: number, width = 2): string :6
+
 ## services/worker (python)
 services/worker/worker.py
   class Job :6-11
@@ -82,9 +99,14 @@ services/worker/worker.py
 
 Rules:
 
-1. **Header:** root name, outlined file count, files per language, and the
-   `unsupported` languages ("not outlined"), so the reader knows what is missing.
-2. **One section per package** that has outlined files: `## <path> (<languages> · <framework> <version>, ...)`.
+1. **Header:** root name, outlined file count, files per language, then the
+   `unsupported` languages ("not outlined") and the `skipped` files if there
+   are any, so the reader knows what is missing.
+2. **One section per package** that has source files:
+   `## <path> (<languages> · <framework> <version>, ...)`. Files without an
+   outline are counted at the end of the heading, so a package made only of
+   them still shows where it is. Files without symbols are listed too: they
+   often hold configuration.
 3. **Paths are repository-relative**, even inside a package section, so they can
    be opened as they are. A partial file says so after its path:
    `src/Editor.tsx (partial: syntax errors)`.

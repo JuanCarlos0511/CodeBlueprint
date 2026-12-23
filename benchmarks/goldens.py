@@ -44,7 +44,7 @@ class ExpectedFile:
 class ExpectedPackage:
     path: str
     languages: tuple[str, ...]
-    frameworks: tuple[tuple[str, str], ...]
+    frameworks: tuple[tuple[str, str | None], ...]
 
 
 @dataclass(frozen=True)
@@ -54,6 +54,7 @@ class Fixture:
     description: str
     files: dict[str, ExpectedFile]
     packages: tuple[ExpectedPackage, ...] | None  # only project fixtures have packages
+    unsupported: dict[str, int]  # language -> source files that must not be outlined
 
 
 def language_of(path: str | Path) -> str | None:
@@ -87,6 +88,7 @@ def load_fixture(root: Path) -> Fixture:
         description=data["description"],
         files=files,
         packages=packages,
+        unsupported=data.get("unsupported", {}),
     )
 
 
