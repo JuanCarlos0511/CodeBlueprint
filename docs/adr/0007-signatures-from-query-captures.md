@@ -64,6 +64,7 @@ functions leaking out of object-literal methods. They are fixtures now.
 - "Everything up to the end" cannot be written as a wildcard with an end anchor
   (`. _* @signature .`): tree-sitter skips some anonymous tokens without a
   warning (`x?: number` lost its `?`). Queries list their pieces.
-- The scripts of the TypeScript comparison are not in the repository. Making
-  them a benchmark oracle, which adds Node.js to the benchmark tooling, is
-  decided in F1.6.
+- The TypeScript compiler is now a benchmark referee (`benchmarks/typescript`,
+  run by `benchmarks/accuracy.py`), so the benchmark tooling needs Node.js. The
+  package does not. The figures for npm packages come from local copies and are
+  not reproducible from the repository.
