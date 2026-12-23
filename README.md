@@ -2,11 +2,12 @@
 
 Compact repository outlines for AI coding agents: symbols with signatures and line ranges, packages and HTTP routes.
 
-> **Status: pre-alpha, being rewritten.** This branch (`v2`) replaces the original
-> regex-based engine (v1) with a tree-sitter engine and an MCP server. Today
-> `codeblueprint scan` still runs v1, and nothing is published on PyPI yet.
-> Features below are marked **available**, **in progress** or **planned**; see the
-> [Roadmap](#roadmap).
+> **Status: pre-alpha.** `codeblueprint scan` already outlines TypeScript,
+> JavaScript and Python repositories. The MCP server and the first release on PyPI
+> come next. Features below are marked **available** or **planned**; see the
+> [Roadmap](#roadmap). The original version, based on regular expressions (v1), is
+> kept under the tag
+> [`legacy-v1`](https://github.com/JuanCarlos0511/CodeBlueprint/tree/legacy-v1).
 
 ## Table of contents
 
@@ -38,13 +39,13 @@ monorepos go unread (see [Benchmarks](#benchmarks)).
 
 ## What the output looks like
 
-**Target output (v2, in progress).** Text is the default because it costs about
-4x fewer tokens than indented JSON ([ADR-0003](docs/adr/0003-text-output-for-agents.md));
-JSON is available for integrations. Full specification:
-[docs/output-format.md](docs/output-format.md).
+Text is the default because it costs about 4x fewer tokens than indented JSON
+([ADR-0003](docs/adr/0003-text-output-for-agents.md)); JSON is available for
+integrations. An excerpt of a real scan of a
+[small monorepo](tests/fixtures/projects/monorepo):
 
 ```text
-# acme · 6 files · typescript 4, javascript 1, python 1 · not outlined: dart 132
+# acme · 5 files · typescript 3, javascript 1, python 1 · not outlined: dart 1
 
 ## apps/api (typescript · Fastify 4.28.1)
 apps/api/src/server.ts
@@ -53,6 +54,8 @@ apps/api/src/server.ts
   fn buildServer(): FastifyInstance :9-13
   fn registerSyncRoutes(app: FastifyInstance): void :15-20
 
+## apps/mobile (Flutter) · not outlined: dart 1
+
 ## services/worker (python)
 services/worker/worker.py
   class Job :6-11
@@ -60,42 +63,26 @@ services/worker/worker.py
     run(self) -> bool :10-11
 ```
 
-**Current output (v1, available).** A JSON skeleton of functions. On the NestJS
-fixture it reports `if` as a function and misses `findOne`, `create` and
-`bootstrap`:
-
-```json
-{
-  "project_root": "nestjs-api",
-  "detected_environment": {"language": "TypeScript", "framework": "NestJS", "version": "10.4.6"},
-  "skeleton": [
-    {
-      "file": "src/users/users.controller.ts",
-      "functions": [
-        {"name": "constructor", "return_type": "unknown", "line": 9},
-        {"name": "findAll", "return_type": "unknown", "line": 12},
-        {"name": "if", "return_type": "unknown", "line": 23}
-      ]
-    }
-  ]
-}
-```
+Each symbol ends with the lines it spans, so an agent can read exactly that
+part. What has no outline is counted instead of left out in silence. Full
+specification: [docs/output-format.md](docs/output-format.md).
 
 ## Quick start
 
 Requirements: Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone --branch v2 https://github.com/JuanCarlos0511/CodeBlueprint.git
+git clone https://github.com/JuanCarlos0511/CodeBlueprint.git
 cd CodeBlueprint
 uv sync
-uv run codeblueprint scan path/to/your/project                 # JSON to stdout
-uv run codeblueprint scan path/to/your/project -o outline.json
+uv run codeblueprint scan path/to/your/project                  # text to stdout
+uv run codeblueprint scan path/to/your/project -o outline.txt   # or to a file
+uv run codeblueprint scan path/to/your/project --format json
 ```
 
-Planned for the first release (0.1.0): install with `uvx codeblueprint`, the text
-format, and an MCP server started with `uvx codeblueprint mcp` for Claude Code,
-Codex and Gemini CLI.
+Planned for the first release (0.1.0): install with `uvx codeblueprint`, and an
+MCP server started with `uvx codeblueprint mcp` for Claude Code, Codex and
+Gemini CLI.
 
 ## Security model
 
@@ -110,34 +97,35 @@ release.
 | **Read-only** | The scanned tree is never written to. `scan -o` writes only the file you name. |
 | **Stays inside the root** | The MCP server will reject paths that leave the allowed root, including through `..` or symlinks. |
 
-Today, v1 reads the files under the path you give it and writes only the output
-file you name. The benchmark tooling in `benchmarks/` is development-only: it
-clones public repositories and downloads tokenizer data, and it is not part of
-the installed package.
+The benchmark tooling in `benchmarks/` is development-only: it clones public
+repositories, downloads tokenizer data and uses Node.js, and it is not part of the
+installed package.
 
 ## Supported languages and frameworks
 
 | Language | Extensions | Status |
 |---|---|---|
-| TypeScript, TSX | `.ts` `.tsx` `.mts` `.cts` | Tier 1 · in progress |
-| JavaScript, JSX | `.js` `.jsx` `.mjs` `.cjs` | Tier 1 · in progress |
-| Python | `.py` `.pyi` | Tier 1 · in progress |
+| TypeScript, TSX | `.ts` `.tsx` `.mts` `.cts` | Tier 1 · available |
+| JavaScript, JSX | `.js` `.jsx` `.mjs` `.cjs` | Tier 1 · available |
+| Python | `.py` `.pyi` | Tier 1 · available |
 | Go, Java, Rust, C# | `.go` `.java` `.rs` `.cs` | Tier 1 · planned |
 | Dart | `.dart` | Tier 1 · planned (grammar packaging still open) |
 | Other languages with a tree-sitter grammar | | Tier 2 · planned: names, kinds and lines from the grammar's own `tags.scm` |
 
 **Tier 1** means signatures, containers, fields and line ranges, verified by a
-golden fixture suite. Files in languages without a grammar will still be
-counted in the output, so nothing disappears silently.
+golden fixture suite. Files in languages without an outline are counted in the
+output, so nothing disappears silently.
 
-**Frameworks (planned):** HTTP routes and components for Express, Fastify,
-NestJS, Next.js App Router, FastAPI, React and Flutter first; then Spring, Gin,
-Django and Actix. Frameworks are detected per package, from the nearest
-manifest, and several can apply to the same repository.
+**Frameworks (available):** each package shows the frameworks its manifests
+declare, with their versions: Next.js, Nuxt, Expo, React Native, React, Vue,
+Angular, Astro, NestJS, Fastify, Express, Hono, Koa, FastAPI, Django, Flask, Gin,
+Echo, Fiber, Chi, Actix Web, Axum, Rocket, Spring Boot and Flutter
+([ADR-0008](docs/adr/0008-packages-from-manifests.md)).
+
+**Routes and components (planned):** Express, Fastify, NestJS, Next.js App
+Router, FastAPI, React and Flutter first; then Spring, Gin, Django and Actix.
 
 ## How it works
-
-The v2 pipeline, being built in phase F1:
 
 1. **Discovery:** lists files with `git ls-files` (respecting `.gitignore`) or
    a pruned directory walk, and decides the language of each file by its
@@ -146,18 +134,26 @@ The v2 pipeline, being built in phase F1:
 2. **Language packs:** each language is a tree-sitter grammar plus a query file
    (`queries/<language>.scm`), not a Python class. Adding a language means adding
    a dependency, a query and golden fixtures.
-3. **Framework enrichers:** add routes and components on top of the symbols,
-   per package.
+3. **Packages:** each file belongs to the closest directory with a manifest
+   (`package.json`, `pyproject.toml`, `go.mod`...), which also says what
+   frameworks it uses. A monorepo is outlined package by package.
 4. **Output:** one data model ([`models.py`](src/codeblueprint/models.py)),
-   rendered as text or JSON, and served by the CLI and the MCP server.
+   rendered as text or JSON.
+
+Planned: an MCP server over the same model, and framework enrichers that add routes
+and components to the symbols.
 
 Design decisions and their alternatives are recorded as ADRs in [docs/adr](docs/adr).
 
 ## Benchmarks
 
-Numbers come from [`benchmarks/`](benchmarks/README.md) and can be reproduced
-with `uv run --group bench python -m benchmarks.run_baseline`. Token counts use
-`tiktoken`'s `o200k_base`, an approximation of what agents' tokenizers count.
+Numbers come from [`benchmarks/`](benchmarks/README.md), which explains how to
+reproduce them.
+
+**Accuracy of the new engine.** Compared symbol by symbol with independent parsers
+(`ast` for Python, the TypeScript compiler for TypeScript and JavaScript), it finds
+the same 1,451 symbols in the four public repositories below that use those
+languages, with the same signatures and lines, and no others.
 
 **v1 baseline** (the engine being replaced), on the golden fixtures:
 
@@ -176,18 +172,21 @@ And on public repositories, pinned by commit:
 | gothinkster/golang-gin-realworld-example-app | Gin | 18 of 21 |
 | shadcn-ui/taxonomy | Next.js | 0 of 131 |
 
-v2 results will be added here when the engine lands (step F1.6). Full tables:
+The full comparison of v1 and v2, with token counts, comes with the evaluation, before
+the first release. Tables of v1:
 [benchmarks/results/v1_baseline.md](benchmarks/results/v1_baseline.md).
 
 ## Roadmap
 
-| Phase | Scope | Status |
+| Step | Scope | Status |
 |---|---|---|
-| F0 | Package layout, golden fixtures, v1 baseline | Done |
-| F1 | tree-sitter engine: contract, discovery, TS/JS/Python, packages, Go/Java/Rust/C# | In progress |
-| F2 | Framework routes and components | Planned |
-| F3 | MCP server: `get_overview`, `get_outline`, `find_symbol`, `list_routes` | Planned |
-| F4 | CI, PyPI release 0.1.0, client setup docs | Planned |
+| Engine | tree-sitter engine for TypeScript, JavaScript and Python, packages, text and JSON | Done |
+| Continuous integration | The tests run on every pull request | Next |
+| Constants | Exported constants as symbols | Planned |
+| MCP server | `get_overview`, `get_outline` and `find_symbol` for coding agents | Planned |
+| Evaluation | The same questions with and without the server: right answers, tokens, tool calls | Planned |
+| Release 0.1.0 | PyPI and setup guides for Claude Code, Codex and Gemini CLI | Planned |
+| Later | Go, Java, Rust, C# and Dart; HTTP routes and components | Planned |
 
 ## How this project is built
 

@@ -30,6 +30,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cache
 from importlib import import_module, resources
+from importlib.resources.abc import Traversable
 from typing import NamedTuple, cast
 
 from tree_sitter import Language, Node, Parser, Query, QueryCursor
@@ -63,6 +64,13 @@ class _Container(NamedTuple):
 class _Piece(NamedTuple):
     node: Node
     style: str  # its capture name
+
+
+@cache
+def can_outline(language: str) -> bool:
+    """Whether *language* (a ``languages`` id) has both a grammar and a query."""
+    spec = languages.get(language)
+    return spec.grammar is not None and _query_file(spec.query).is_file()
 
 
 def extract(source: bytes, path: str, language: str) -> Extraction:
@@ -130,10 +138,13 @@ def _language(grammar: Grammar) -> Language:
     return Language(getattr(import_module(grammar.module), grammar.function)())
 
 
+def _query_file(name: str) -> Traversable:
+    return resources.files("codeblueprint").joinpath("queries", f"{name}.scm")
+
+
 @cache
 def _query(grammar: Grammar, name: str) -> Query:
-    scm = resources.files("codeblueprint").joinpath("queries", f"{name}.scm")
-    return Query(_language(grammar), scm.read_text(encoding="utf-8"))
+    return Query(_language(grammar), _query_file(name).read_text(encoding="utf-8"))
 
 
 @cache
