@@ -239,8 +239,8 @@ Estimación con 10–15 horas por semana. **El MVP publicable (F0 + F1 con TS/Py
 
 ### F1. Motor tree-sitter multilenguaje (1–1.5 semanas)
 Pasos (un PR cada uno, ramas `f1/...` hacia `v2`):
-- [ ] **F1.1 Contrato:** `models.py`, `docs/output-format.md`, ADR-001 a 004, fixtures reetiquetados con firmas de tipos y campos, línea base regenerada.
-- [ ] **F1.2 Descubrimiento y registro:** `git ls-files` y, si no hay git, `os.walk` con poda. Límites de tamaño, binarios y generados (`*.min.js`, lockfiles). Registro extensión → lenguaje → (gramática, query); lenguajes sin gramática a `unsupported`.
+- [x] **F1.1 Contrato:** `models.py`, `docs/output-format.md`, ADR-001 a 004, fixtures reetiquetados con firmas de tipos y campos, línea base regenerada.
+- [x] **F1.2 Descubrimiento y registro:** `git ls-files` y, si no hay git, `os.walk` con poda. Límites de tamaño, binarios y generados (`*.min.js`, lockfiles). Registro extensión → lenguaje → (gramática, query); lenguajes sin gramática a `unsupported`. git corre con `core.fsmonitor=false`: un `git ls-files` normal ejecuta el hook del repo (comprobado y cubierto por un test).
 - [ ] **F1.3 Motor + queries TS/TSX/JS y Python:** `engine.py` (único módulo que toca tree-sitter) y `queries/<lang>.scm`, hasta pasar sus fixtures.
 - [ ] **F1.4 Paquetes y salida:** detección por manifest, renderers de texto y JSON, `codeblueprint scan` pasa a la v2.
 - [ ] **F1.5 Go, Java, Rust y C#** (C# sin `tags.scm` de base). Dart después, cuando se resuelva su gramática (ADR-0002).
