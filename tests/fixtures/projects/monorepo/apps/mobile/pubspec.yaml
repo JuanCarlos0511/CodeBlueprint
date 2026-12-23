@@ -1,0 +1,6 @@
+name: acme_mobile
+environment:
+  sdk: ^3.9.2
+dependencies:
+  flutter:
+    sdk: flutter

@@ -62,16 +62,18 @@ class Package:
     """A directory with a manifest. Each file belongs to its nearest package."""
 
     path: str  # repository-relative directory, "." for the root
-    manifest: str | None  # e.g. "package.json"; None only for a root without a manifest
-    languages: tuple[str, ...]  # languages of its outlined files, sorted
-    frameworks: tuple[Framework, ...]
+    manifests: tuple[str, ...]  # file names, sorted; empty only for a root without one
+    frameworks: tuple[Framework, ...] = ()
+    languages: tuple[str, ...] = ()  # languages of its outlined files, sorted
+    unsupported: dict[str, int] = field(default_factory=dict)  # as in Outline, its files only
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "path": self.path,
-            "manifest": self.manifest,
+            "manifests": list(self.manifests),
             "languages": list(self.languages),
             "frameworks": [f.to_dict() for f in self.frameworks],
+            "unsupported": dict(sorted(self.unsupported.items())),
         }
 
 
@@ -102,7 +104,7 @@ class Outline:
     packages: tuple[Package, ...]
     files: tuple[FileOutline, ...]  # every file in a supported language, sorted by path
     # Files that exist but get no outline, so nothing disappears silently:
-    unsupported: dict[str, int] = field(default_factory=dict)  # language -> files, no grammar
+    unsupported: dict[str, int] = field(default_factory=dict)  # language -> files, no query yet
     skipped: dict[str, int] = field(default_factory=dict)  # reason -> files (too_large, ...)
 
     def to_dict(self, generator: str) -> dict[str, Any]:

@@ -23,7 +23,9 @@ come from real v1 failures (see `docs/PLAN_V2.md`, section 1).
   "packages": [
     {"path": "apps/api", "languages": ["typescript"], "frameworks": [["Fastify", "4.28.1"]]}
   ],
-  // Every source file in the fixture, keyed by path relative to the fixture root.
+  // Only if there are any: source files in languages without an outline, which must be counted.
+  "unsupported": {"dart": 1},
+  // Every other source file in the fixture, keyed by path relative to the fixture root.
   "files": {
     "users.service.ts": {
       "language": "typescript",
@@ -50,7 +52,7 @@ come from real v1 failures (see `docs/PLAN_V2.md`, section 1).
 | `container` | Dotted path of enclosing types and TypeScript namespaces (`"UserController.UserDto"`), or `null` at top level. Go methods use the receiver type, Rust methods the `impl` type. Fields always have one. |
 | `line` | 1-based line of the symbol's **name** (not of its decorators or doc comment). |
 | `signature` | Required for every symbol; rules below. |
-| `packages[].frameworks` | `[name, version]` pairs; the version is the declared one without range operators (`^4.28.1` → `4.28.1`). |
+| `packages[].frameworks` | `[name, version]` pairs; the version is the declared one without range operators (`^4.28.1` → `4.28.1`), or `null` when none is declared. |
 
 `end_line` is part of the model but not labelled here: the Python oracle checks
 it, and the engine tests check that it never precedes `line`.

@@ -4,14 +4,28 @@ Numbers behind the README claims. Benchmark IDs follow `docs/PLAN_V2.md` (sectio
 
 | ID | Question | Ground truth |
 |---|---|---|
-| B1 | Does the outline contain the right symbols, and only those? | Golden fixtures (`tests/fixtures/`, hand-labelled) and, for Python in real repositories, the standard library's `ast` (`oracle_python.py`). |
+| B1 | Does the outline contain the right symbols, and only those? | Golden fixtures (`tests/fixtures/`, hand-labelled) and, in real repositories, independent parsers: the standard library's `ast` for Python (`oracle_python.py`) and the TypeScript compiler for TypeScript and JavaScript (`oracle_typescript.py`). |
 | B2 | How many tokens does the outline cost compared with the source? | `tiktoken` `o200k_base`, a public approximation of the tokenizers agents use. |
 
 The current results are the **v1 baseline** (the "before"): `results/v1_baseline.md`
 (tables) and `results/v1_baseline.json` (every number, plus the false positives
 and misses for each fixture file).
 
-## Reproduce
+## Accuracy of the engine (B1)
+
+```bash
+npm ci --prefix benchmarks/typescript        # once; needs Node.js
+uv run python -m benchmarks.accuracy         # the public repositories
+uv run python -m benchmarks.accuracy PATH    # any other project
+```
+
+It prints, for each project, how many symbols the referees find, how many the
+engine reports identically (kind, name, container, line and signature) and every
+difference. `rejected` counts the files that the referee itself cannot parse. The
+referees share no code with the engine. The version of the TypeScript compiler is
+pinned in `typescript/package-lock.json`.
+
+## Reproduce the v1 baseline
 
 ```bash
 uv sync --group bench
