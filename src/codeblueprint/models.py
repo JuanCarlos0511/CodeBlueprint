@@ -31,7 +31,7 @@ class Symbol:
     kind: Kind
     name: str
     signature: str  # declaration header as written, normalised (tests/fixtures/README.md)
-    container: str | None  # dotted path of enclosing types, e.g. "UserController.UserDto"
+    container: str | None  # dotted path of enclosing types and namespaces, e.g. "Order.Item"
     file: str  # repository-relative POSIX path
     line: int  # 1-based line of the name
     end_line: int  # last line of the declaration, body included
@@ -81,12 +81,15 @@ class FileOutline:
     language: str  # language id, e.g. "typescript" (also for .tsx)
     package: str  # Package.path of its nearest package
     symbols: tuple[Symbol, ...]  # sorted by line
+    # A syntax error may have hidden or misplaced symbols: read the file itself.
+    partial: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "path": self.path,
             "language": self.language,
             "package": self.package,
+            "partial": self.partial,
             "symbols": [s.to_dict() for s in self.symbols],
         }
 
