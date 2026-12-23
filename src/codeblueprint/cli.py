@@ -1,19 +1,18 @@
-"""Command-line interface: ``codeblueprint <command>``.
-
-Until the tree-sitter engine lands (phase F1), ``scan`` runs the v1 regex
-engine from :mod:`codeblueprint.legacy` and prints its JSON skeleton.
-"""
+"""Command-line interface: ``codeblueprint <command>``."""
 
 from __future__ import annotations
 
 import argparse
-import json
-import logging
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from codeblueprint import __version__
+from codeblueprint.render import to_json, to_text
+from codeblueprint.scan import scan
+
+_RENDERERS = {"text": to_text, "json": to_json}
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -24,48 +23,49 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
-    scan = commands.add_parser(
+    command = commands.add_parser(
         "scan",
-        help="outline a repository (v1 regex engine, JSON output)",
-        description="Outline a repository. Uses the v1 regex engine until phase F1.",
+        help="outline a repository",
+        description="Outline a repository: its packages, files and symbols with signatures "
+        "and line ranges. The repository is only read, never executed.",
     )
-    scan.add_argument("path", nargs="?", default=".", help="project root (default: .)")
-    scan.add_argument(
-        "-o",
-        "--output",
-        metavar="FILE",
-        help="write the JSON to FILE instead of stdout",
+    command.add_argument("path", nargs="?", default=".", help="project root (default: .)")
+    command.add_argument(
+        "--format",
+        choices=tuple(_RENDERERS),
+        default="text",
+        help="text for language models (default), or json for programs",
     )
-    scan.add_argument("-v", "--verbose", action="store_true", help="log progress to stderr")
+    command.add_argument(
+        "-o", "--output", metavar="FILE", type=Path, help="write to FILE instead of stdout"
+    )
     return parser
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
-    from codeblueprint.legacy.main import scan_project
-
     try:
-        skeleton = scan_project(args.path)
-    except NotADirectoryError:
+        outline = scan(args.path)
+    except (FileNotFoundError, NotADirectoryError):
         print(f"codeblueprint: not a directory: {args.path}", file=sys.stderr)
         return 2
-
-    text = json.dumps(skeleton.to_dict(), indent=2, ensure_ascii=False) + "\n"
+    # Always UTF-8, whatever the locale. File names that are not valid text are escaped.
+    data = _RENDERERS[args.format](outline).encode("utf-8", "backslashreplace")
     if args.output:
-        Path(args.output).write_text(text, encoding="utf-8")
+        args.output.write_bytes(data)
     else:
-        sys.stdout.write(text)
+        sys.stdout.buffer.write(data)
+        sys.stdout.buffer.flush()
     return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
-    logging.basicConfig(
-        level=logging.INFO if getattr(args, "verbose", False) else logging.WARNING,
-        format="%(levelname)s %(name)s: %(message)s",
-        stream=sys.stderr,
-    )
-    if args.command == "scan":
-        return _cmd_scan(args)
+    try:
+        if args.command == "scan":
+            return _cmd_scan(args)
+    except BrokenPipeError:  # the reader closed the pipe early, as "| head" does
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 1
     raise AssertionError(f"unhandled command: {args.command}")  # argparse enforces choices
 
 

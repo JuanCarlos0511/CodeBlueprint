@@ -23,6 +23,7 @@ MANIFESTS = (
     "Cargo.toml",
     "pom.xml",
     "build.gradle",
+    "pubspec.yaml",
 )
 
 
@@ -108,7 +109,8 @@ def test_packages(fixture: Fixture) -> None:
         pkg_dir = fixture.root / pkg.path
         assert any((pkg_dir / m).is_file() for m in MANIFESTS), f"{pkg.path}: no manifest"
         for name, version in pkg.frameworks:
-            assert name and re.fullmatch(r"\d+(\.\d+)*", version), (pkg.path, name, version)
+            assert name, pkg.path
+            assert version is None or re.fullmatch(r"\d+(\.\d+)*", version), (pkg.path, name)
 
     # Each file belongs to its nearest package; a package's languages are its files'.
     languages: dict[str, set[str]] = {path: set() for path in by_path}

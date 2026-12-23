@@ -6,11 +6,11 @@ Context engineering tool for AI coding agents: it extracts a compact outline of 
 
 ## Current state
 
-- `main` holds v1. v2 work happens on branch `v2`, phase by phase (F0 → F4 in the plan).
-- Setup: `uv sync`. Run: `uv run codeblueprint scan <project> [-o out.json]` (still the v1 engine until F1).
+- v2 lives on `main` since F1.4; v1 is kept under the tag `legacy-v1`. Branches start from `main`, one PR per step. The order of work is at the top of section 6 of the plan.
+- Setup: `uv sync`. Run: `uv run codeblueprint scan <project> [--format json] [-o FILE]` (v2 engine; TypeScript, JavaScript and Python so far).
 - Checks: `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`. No CI yet (F4).
-- Golden fixtures and their format: `tests/fixtures/README.md`. v1 baseline: `benchmarks/README.md`.
-- Don't edit `src/codeblueprint/legacy/`: it is the frozen "before" of the benchmark and gets deleted in F1.
+- Golden fixtures and their format: `tests/fixtures/README.md`. Accuracy against independent parsers and v1 baseline: `benchmarks/README.md`.
+- Don't edit `src/codeblueprint/legacy/`: it is the frozen "before" of the benchmark and gets deleted after the evaluation.
 
 ## Decisions already made (don't reopen them without asking)
 

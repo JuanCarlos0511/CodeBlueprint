@@ -223,17 +223,28 @@ Dejar en el repo la evidencia del flujo de trabajo:
   - 005: ajustes del contrato con código real (funciones en valores, `partial`, namespaces).
   - 006: JavaScript con la gramática TSX.
   - 007: firmas armadas con las capturas de la query; un solo motor.
+  - 008: paquetes y frameworks a partir de los manifests.
 - PRs pequeños por fase con CI en verde.
 
 ---
 
 ## 6. Fases
 
+> **Orden de trabajo acordado el 22 dic 2026, después de F1.4:**
+> 1. **CI en cada PR** (adelantado de F4): ruff, pyright y pytest.
+> 2. **F1.4b** Constantes exportadas.
+> 3. **F3** Servidor MCP con `get_overview`, `get_outline` y `find_symbol`. `list_routes` llega con F2.
+> 4. **Evaluación:** F1.6 (v2 vs v1, B1 y B2) y B3 con un agente real (adelantado de F5).
+> 5. **Release 0.1** (resto de F4).
+>
+> Después, F1.5 (más lenguajes) y F2 (rutas). La v2 pasa a `main` en cuanto se fusiona F1.4, y desde ahí cada rama sale de `main`. La v1 queda en el tag `legacy-v1`.
+
 Estimación con 10–15 horas por semana. **El MVP publicable (F0 + F1 con TS/Python + F3 + F4 mínimo) sale en ~2.5 semanas**; el resto es iterativo.
 
 ### F0. Preparación y línea base (3–4 días)
 - [x] Rama `v2`. Migrar a `src/codeblueprint/`, `pyproject.toml` con entry point, uv, ruff y pytest. (La v1 vive en `src/codeblueprint/legacy/` hasta que se borre en F1.)
-- [ ] LICENSE MIT. Registrar `codeblueprint` en PyPI (release 0.0.1 vacío o TestPyPI).
+- [x] LICENSE MIT.
+- [ ] Registrar `codeblueprint` en PyPI (release 0.0.1 vacío o TestPyPI).
 - [x] Fixtures de los 6 lenguajes actuales con los casos trampa (`tests/fixtures/`, formato y preguntas abiertas en su README).
 - [x] Medir la v1 (B1 y B2) y guardar la tabla: es el "antes" del README (`benchmarks/results/`).
 - [x] Confirmar la versión mínima de Python que exigen las gramáticas: **3.11** (tree-sitter 0.27). ADR-001 y ADR-002 (hechos al arrancar F1).
@@ -245,9 +256,10 @@ Pasos (un PR cada uno, ramas `f1/...` hacia `v2`):
 - [x] **F1.1 Contrato:** `models.py`, `docs/output-format.md`, ADR-001 a 004, fixtures reetiquetados con firmas de tipos y campos, línea base regenerada.
 - [x] **F1.2 Descubrimiento y registro:** `git ls-files` y, si no hay git, `os.walk` con poda. Límites de tamaño, binarios y generados (`*.min.js`, lockfiles). Registro extensión → lenguaje → (gramática, query); lenguajes sin gramática a `unsupported`. git corre con `core.fsmonitor=false`: un `git ls-files` normal ejecuta el hook del repo (comprobado y cubierto por un test).
 - [x] **F1.3 Motor + queries TS/TSX/JS y Python:** `engine.py` (único módulo que toca tree-sitter) y `queries/<lang>.scm`. La query marca las piezas de la firma y el motor las une (ADR-007); JavaScript usa la gramática TSX (ADR-006); los archivos dudosos llevan `partial` (ADR-005). Pasa sus fixtures y coincide con `ast` en 27,515 de 27,515 símbolos de la biblioteca estándar, y con el compilador de TypeScript en 8,044 de 8,045 en ocho repos.
-- [ ] **F1.4 Paquetes y salida:** detección por manifest, renderers de texto y JSON, `codeblueprint scan` pasa a la v2. Los lenguajes con gramática pero sin query (Go, Java, Rust y C# hasta F1.5) cuentan como `unsupported`.
+- [x] **F1.4 Paquetes y salida:** detección por manifest (ADR-008), renderers de texto y JSON, `codeblueprint scan` pasa a la v2. Los lenguajes con gramática pero sin query (Go, Java, Rust y C# hasta F1.5) cuentan como `unsupported`, y los paquetes sin outline se muestran con su conteo. Presencia sale completa (337 archivos, 20 paquetes) en 0.26 s. El compilador de TypeScript queda como árbitro de B1 (`benchmarks/accuracy.py`).
+- [ ] **F1.4b Constantes exportadas** (PR aparte): nuevo kind `constant` con nombre y tipo, sin valor (`const authOptions: NextAuthOptions`). Hoy los esquemas, clientes de API y configuración no aparecen: 411 en TS/JS y 185 en Python en ocho repos; costaría ~3% más tokens. Las no exportadas quedan fuera.
 - [ ] **F1.5 Go, Java, Rust y C#** (C# sin `tags.scm` de base). Dart después, cuando se resuelva su gramática (ADR-0002).
-- [ ] **F1.6 Cierre:** benchmark v2 vs v1 y borrar `src/codeblueprint/legacy/`. Volver a medir la v1 sobre los fixtures finales (F1.3 y F1.5 añaden casos; la línea base publicada es la de `bb9235d`) y decidir si el compilador de TypeScript entra como oráculo de B1.
+- [ ] **F1.6 Cierre:** benchmark v2 vs v1 y borrar `src/codeblueprint/legacy/`. Volver a medir la v1 sobre los fixtures finales (F1.3 y F1.5 añaden casos; la línea base publicada es la de `bb9235d`).
 
 **Sale cuando:** presencia y tivotreact generan outlines completos y la v2 supera a la v1 en todos los fixtures.
 
