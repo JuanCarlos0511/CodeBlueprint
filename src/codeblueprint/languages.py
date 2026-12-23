@@ -1,9 +1,10 @@
 """Language registry: the language of each file and the grammar that parses it.
 
 Adding a language is a data change in ``LANGUAGES`` plus a grammar dependency,
-a query (``queries/<id>.scm``) and golden fixtures; there is no per-language
-code. Languages registered without a grammar are recognised, so their files are
-counted as unsupported instead of disappearing, but they are not outlined.
+a query (``queries/<id>.scm``, or one it shares) and golden fixtures; there is
+no per-language code. Languages registered without a grammar are recognised, so
+their files are counted as unsupported instead of disappearing, but they are
+not outlined.
 """
 
 from __future__ import annotations
@@ -28,28 +29,36 @@ class Language:
     grammar: Grammar | None = None  # None: recognised but not outlined (yet)
     dialects: tuple[tuple[str, Grammar], ...] = ()  # extension -> grammar override (TSX)
     interpreters: tuple[str, ...] = ()  # shebang interpreter names, without version suffix
+    shares_query_with: str | None = None  # id of the language whose query file it uses
+
+    @property
+    def query(self) -> str:
+        """Name of its query file, without the extension."""
+        return self.shares_query_with or self.id
 
     def grammar_for(self, path: str | PurePath) -> Grammar | None:
         suffix = PurePath(path).suffix.lower()
         return next((g for ext, g in self.dialects if ext == suffix), self.grammar)
 
 
-_TS = "tree_sitter_typescript"
+_TS = Grammar("tree_sitter_typescript", "language_typescript")
+_TSX = Grammar("tree_sitter_typescript", "language_tsx")
 
 LANGUAGES: tuple[Language, ...] = (
     # Tier 1: grammar wheel installed with the package (ADR-0002).
     Language(
         "typescript",
         (".ts", ".tsx", ".mts", ".cts"),
-        Grammar(_TS, "language_typescript"),
-        dialects=((".tsx", Grammar(_TS, "language_tsx")),),
+        _TS,
+        dialects=((".tsx", _TSX),),
         interpreters=("ts-node", "tsx", "deno"),
     ),
     Language(
         "javascript",
         (".js", ".jsx", ".mjs", ".cjs"),
-        Grammar("tree_sitter_javascript"),
+        _TSX,  # a superset of JavaScript, JSX included (ADR-0006)
         interpreters=("node", "nodejs"),
+        shares_query_with="typescript",
     ),
     Language(
         "python",
