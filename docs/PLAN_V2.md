@@ -203,7 +203,7 @@ Repos candidatos (se eligen en la Fase 0): uno por stack, por ejemplo una planti
 
 ## 5. CI/CD y publicación
 
-- **`ci.yml` (cada PR):** ruff, verificación de tipos (pyright o mypy), pytest en matriz Python 3.11–3.14 × Ubuntu/macOS/Windows (3.11 mínimo: ADR-0002) y cobertura.
+- **`ci.yml` (cada PR):** ruff, tipos con pyright (nivel `standard`, sin `legacy/`), pytest en matriz Python 3.11–3.14 × Ubuntu/macOS/Windows (3.11 mínimo: ADR-0002) y cobertura.
 - **`release.yml` (tag `v*`):** `uv build`, publicación en PyPI con **Trusted Publishing** (OIDC, sin tokens guardados en el repo) y GitHub Release con changelog.
 - **Nombre:** `codeblueprint` (libre en PyPI al 13 dic 2026; registrarlo pronto). Comando único: `codeblueprint scan` y `codeblueprint mcp`.
 - **Estructura:** `src/codeblueprint/`, `pyproject.toml` con entry point, `uv.lock`, **LICENSE (MIT)**, `CHANGELOG.md` y `CONTRIBUTING.md` ("cómo agregar un lenguaje").
@@ -231,7 +231,7 @@ Dejar en el repo la evidencia del flujo de trabajo:
 ## 6. Fases
 
 > **Orden de trabajo acordado el 22 dic 2026, después de F1.4:**
-> 1. **CI en cada PR** (adelantado de F4): ruff, pyright y pytest.
+> 1. ✅ **CI en cada PR** (adelantado de F4): ruff, pyright y pytest.
 > 2. **F1.4b** Constantes exportadas.
 > 3. **F3** Servidor MCP con `get_overview`, `get_outline` y `find_symbol`. `list_routes` llega con F2.
 > 4. **Evaluación:** F1.6 (v2 vs v1, B1 y B2) y B3 con un agente real (adelantado de F5).
@@ -276,7 +276,7 @@ Pasos (un PR cada uno, ramas `f1/...` hacia `v2`):
 **Sale cuando:** los tres clientes responden "¿dónde se maneja X?" sobre Presencia usando el MCP.
 
 ### F4. CI/CD y release 0.1 (2–3 días)
-- [ ] `ci.yml` y `release.yml` con Trusted Publishing.
+- [ ] Completar `ci.yml` (matriz de versiones y sistemas, cobertura) y añadir `release.yml` con Trusted Publishing.
 - [ ] README en inglés con GIF y la tabla de benchmark. Publicar v0.1.0 y listarlo en el registro de MCP.
 
 **Sale cuando:** `uvx codeblueprint mcp` funciona en una máquina limpia.

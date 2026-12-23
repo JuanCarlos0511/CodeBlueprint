@@ -28,6 +28,7 @@ codeblueprint = "codeblueprint.cli:main"
 
 [dependency-groups]
 dev = [
+    "pyright>=1.1.414",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
@@ -60,3 +61,11 @@ exclude = ["src/codeblueprint/legacy/**", "**/*.md"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
+
+[tool.pyright]
+include = ["src/codeblueprint"]
+# The v1 engine is frozen and gets deleted after the evaluation.
+exclude = ["src/codeblueprint/legacy"]
+typeCheckingMode = "standard"
+# The oldest version in requires-python: what only exists in newer ones is an error.
+pythonVersion = "3.11"

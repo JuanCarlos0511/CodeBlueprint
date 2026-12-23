@@ -205,7 +205,10 @@ uv sync                      # environment with dev tools
 uv run pytest                # tests, including the golden fixtures
 uv run ruff check            # lint
 uv run ruff format --check   # formatting
+uv run pyright               # types
 ```
+
+The same four checks run on every pull request.
 
 Every behaviour change comes with golden-fixture tests. The fixture format, and
 what counts as a symbol in each language, are in
