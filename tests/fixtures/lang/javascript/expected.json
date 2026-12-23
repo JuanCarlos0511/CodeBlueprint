@@ -1,5 +1,5 @@
 {
-  "description": "CommonJS Express-style server: functions, arrow functions, a class, and route callbacks that are not symbols.",
+  "description": "CommonJS Express-style server and plain JavaScript: functions, arrow functions with and without parentheses, generators, classes with fields, and callbacks and property assignments that are not symbols.",
   "files": {
     "server.js": {
       "language": "javascript",
@@ -12,6 +12,20 @@
         {"kind": "method", "name": "constructor", "container": "UserCache", "line": 29, "signature": "constructor(ttl)"},
         {"kind": "method", "name": "get", "container": "UserCache", "line": 34, "signature": "get(id)"},
         {"kind": "method", "name": "set", "container": "UserCache", "line": 38, "signature": "set(id, user)"}
+      ]
+    },
+    "cart.js": {
+      "language": "javascript",
+      "symbols": [
+        {"kind": "function", "name": "double", "container": null, "line": 6, "signature": "double(n)"},
+        {"kind": "function", "name": "legacy", "container": null, "line": 8, "signature": "legacy(a, b)"},
+        {"kind": "function", "name": "range", "container": null, "line": 12, "signature": "range(start, end)"},
+        {"kind": "class", "name": "Cart", "container": null, "line": 16, "signature": "class Cart extends Map"},
+        {"kind": "field", "name": "currency", "container": "Cart", "line": 17, "signature": "currency"},
+        {"kind": "field", "name": "#items", "container": "Cart", "line": 18, "signature": "#items"},
+        {"kind": "method", "name": "addItem", "container": "Cart", "line": 20, "signature": "addItem(item)"},
+        {"kind": "method", "name": "total", "container": "Cart", "line": 24, "signature": "get total()"},
+        {"kind": "function", "name": "debug", "container": null, "line": 38, "signature": "debug(message)"}
       ]
     }
   }

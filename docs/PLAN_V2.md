@@ -220,6 +220,9 @@ Dejar en el repo la evidencia del flujo de trabajo:
   - 002: wheels oficiales vs language-pack.
   - 003: salida en texto vs JSON.
   - 004: modelo de símbolos (kinds normalizados, firmas, campos).
+  - 005: ajustes del contrato con código real (funciones en valores, `partial`, namespaces).
+  - 006: JavaScript con la gramática TSX.
+  - 007: firmas armadas con las capturas de la query; un solo motor.
 - PRs pequeños por fase con CI en verde.
 
 ---
@@ -241,10 +244,10 @@ Estimación con 10–15 horas por semana. **El MVP publicable (F0 + F1 con TS/Py
 Pasos (un PR cada uno, ramas `f1/...` hacia `v2`):
 - [x] **F1.1 Contrato:** `models.py`, `docs/output-format.md`, ADR-001 a 004, fixtures reetiquetados con firmas de tipos y campos, línea base regenerada.
 - [x] **F1.2 Descubrimiento y registro:** `git ls-files` y, si no hay git, `os.walk` con poda. Límites de tamaño, binarios y generados (`*.min.js`, lockfiles). Registro extensión → lenguaje → (gramática, query); lenguajes sin gramática a `unsupported`. git corre con `core.fsmonitor=false`: un `git ls-files` normal ejecuta el hook del repo (comprobado y cubierto por un test).
-- [ ] **F1.3 Motor + queries TS/TSX/JS y Python:** `engine.py` (único módulo que toca tree-sitter) y `queries/<lang>.scm`, hasta pasar sus fixtures.
-- [ ] **F1.4 Paquetes y salida:** detección por manifest, renderers de texto y JSON, `codeblueprint scan` pasa a la v2.
+- [x] **F1.3 Motor + queries TS/TSX/JS y Python:** `engine.py` (único módulo que toca tree-sitter) y `queries/<lang>.scm`. La query marca las piezas de la firma y el motor las une (ADR-007); JavaScript usa la gramática TSX (ADR-006); los archivos dudosos llevan `partial` (ADR-005). Pasa sus fixtures y coincide con `ast` en 27,515 de 27,515 símbolos de la biblioteca estándar, y con el compilador de TypeScript en 8,044 de 8,045 en ocho repos.
+- [ ] **F1.4 Paquetes y salida:** detección por manifest, renderers de texto y JSON, `codeblueprint scan` pasa a la v2. Los lenguajes con gramática pero sin query (Go, Java, Rust y C# hasta F1.5) cuentan como `unsupported`.
 - [ ] **F1.5 Go, Java, Rust y C#** (C# sin `tags.scm` de base). Dart después, cuando se resuelva su gramática (ADR-0002).
-- [ ] **F1.6 Cierre:** benchmark v2 vs v1 y borrar `src/codeblueprint/legacy/`.
+- [ ] **F1.6 Cierre:** benchmark v2 vs v1 y borrar `src/codeblueprint/legacy/`. Volver a medir la v1 sobre los fixtures finales (F1.3 y F1.5 añaden casos; la línea base publicada es la de `bb9235d`) y decidir si el compilador de TypeScript entra como oráculo de B1.
 
 **Sale cuando:** presencia y tivotreact generan outlines completos y la v2 supera a la v1 en todos los fixtures.
 

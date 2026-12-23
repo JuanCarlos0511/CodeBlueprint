@@ -37,6 +37,14 @@ def test_every_registered_grammar_loads(module: str, function: str) -> None:
     assert tree_sitter.Language(pointer).abi_version > 0
 
 
+def test_languages_share_queries_only_with_the_same_grammar_package() -> None:
+    for lang in LANGUAGES:
+        owner = languages.get(lang.query)
+        if owner is not lang:
+            assert lang.grammar and owner.grammar, lang.id
+            assert lang.grammar.module == owner.grammar.module, lang.id
+
+
 def test_every_fixture_language_has_a_grammar() -> None:
     used = {f.language for fx in iter_fixtures() for f in fx.files.values()}
     assert all(languages.get(lang).grammar for lang in used), used
@@ -48,7 +56,7 @@ def test_every_fixture_language_has_a_grammar() -> None:
         ("src/app.ts", "typescript", "language_typescript"),
         ("src/App.tsx", "typescript", "language_tsx"),
         ("types/index.d.ts", "typescript", "language_typescript"),
-        ("web/main.jsx", "javascript", "language"),
+        ("web/main.jsx", "javascript", "language_tsx"),
         ("pkg/STUB.PYI", "python", "language"),
         ("lib/main.dart", "dart", None),
         ("README.md", None, None),

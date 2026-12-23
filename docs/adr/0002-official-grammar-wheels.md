@@ -1,6 +1,6 @@
 # 2. Use the official per-language grammar wheels; require Python 3.11
 
-- Status: accepted
+- Status: accepted; the JavaScript row is superseded by ADR-0006
 - Date: 2026-12-14
 
 ## Context

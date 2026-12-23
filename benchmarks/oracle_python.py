@@ -113,7 +113,8 @@ def _header(tokens: list[tokenize.TokenInfo], start: int, stops: set[str]) -> st
 
 def _join(tokens: list[tokenize.TokenInfo]) -> str:
     """Rebuild text from tokens: one space where the source had any whitespace,
-    none right inside brackets, and no trailing comma before a closing bracket."""
+    none right inside brackets or before a comma, and no trailing comma before a
+    closing bracket."""
     out: list[str] = []
     for i, tok in enumerate(tokens):
         nxt = tokens[i + 1] if i + 1 < len(tokens) else None
@@ -122,7 +123,7 @@ def _join(tokens: list[tokenize.TokenInfo]) -> str:
         if out:
             prev = tokens[i - 1]
             separated = prev.end != tok.start
-            if separated and prev.string not in {"(", "["} and tok.string not in {")", "]"}:
+            if separated and prev.string not in {"(", "["} and tok.string not in {")", "]", ","}:
                 out.append(" ")
         out.append(tok.string)
     return "".join(out)
