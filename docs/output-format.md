@@ -28,6 +28,7 @@ signatures are written is defined in `tests/fixtures/README.md`.
       "path": "apps/api/src/server.ts",
       "language": "typescript",
       "package": "apps/api",
+      "partial": false,
       "symbols": [
         {"kind": "interface", "name": "ProgressParams", "signature": "interface ProgressParams",
          "container": null, "line": 5, "end_line": 7},
@@ -48,9 +49,10 @@ signatures are written is defined in `tests/fixtures/README.md`.
 | `schema_version` | Bumped only on breaking changes (a key renamed or removed). New keys may appear at any time. |
 | `packages` | Directories with a manifest (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle(.kts)`, `*.csproj`, `pubspec.yaml`). Every file belongs to its nearest one. If the root has no manifest, a package `"."` with `"manifest": null` collects the files outside any package. |
 | `files` | Every file in a supported language, sorted by path, including files with no symbols. |
+| `partial` | `true` when a syntax error, or valid syntax the grammar does not know, may have hidden or misplaced symbols: read the file itself. A one-line error inside a function body does not count, because bodies are not outlined. |
 | `symbols` | Sorted by `line`. Fields as in `Symbol`: `kind` is one of `class`, `interface`, `type`, `enum`, `function`, `method`, `field`. |
 | `unsupported` | Files in a recognised programming language that has no grammar yet, counted per language. |
-| `skipped` | Files left out on purpose, counted per reason: `too_large`, `generated`, `binary`. |
+| `skipped` | Files left out on purpose, counted per reason: `vendored`, `generated`, `too_large`, `binary`, `symlink`. |
 
 ## Text
 
@@ -84,7 +86,8 @@ Rules:
    `unsupported` languages ("not outlined"), so the reader knows what is missing.
 2. **One section per package** that has outlined files: `## <path> (<languages> · <framework> <version>, ...)`.
 3. **Paths are repository-relative**, even inside a package section, so they can
-   be opened as they are.
+   be opened as they are. A partial file says so after its path:
+   `src/Editor.tsx (partial: syntax errors)`.
 4. **Symbol lines:** functions are prefixed with `fn `; every other kind prints
    its signature, which for types already starts with the language's keyword
    (`class`, `struct`, `trait`, `record`...). Then ` :<line>` or
