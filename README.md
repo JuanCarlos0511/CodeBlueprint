@@ -1,6 +1,6 @@
 # CodeBlueprint
 
-Compact repository outlines for AI coding agents: symbols with signatures and line ranges, packages and HTTP routes.
+Compact repository outlines for AI coding agents: every package, file and symbol, with signatures and exact line ranges.
 
 > **Status: pre-alpha.** `codeblueprint scan` already outlines TypeScript,
 > JavaScript and Python repositories. The MCP server and the first release on PyPI
