@@ -1,20 +1,21 @@
 """Outline data model: the contract shared by the CLI, the JSON output and the MCP server.
 
 Serialised forms are specified in ``docs/output-format.md``; the reasons behind
-the symbol model are in ``docs/adr/0004-symbol-model.md``. Every field here is
-part of the public JSON (``SCHEMA_VERSION``): add fields freely, but renaming or
-removing one is a breaking change.
+the symbol model are in ``docs/adr/0004-symbol-model.md`` and, for constants, in
+``docs/adr/0009-exported-constants.md``. Every field here is part of the public JSON
+(``SCHEMA_VERSION``): add fields and kinds freely, but renaming or removing one is a
+breaking change.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 SCHEMA_VERSION = 1
 
-Kind = Literal["class", "interface", "type", "enum", "function", "method", "field"]
-KINDS: tuple[Kind, ...] = ("class", "interface", "type", "enum", "function", "method", "field")
+Kind = Literal["class", "interface", "type", "enum", "function", "method", "field", "constant"]
+KINDS: tuple[Kind, ...] = get_args(Kind)
 TYPE_KINDS: frozenset[Kind] = frozenset({"class", "interface", "type", "enum"})
 CALLABLE_KINDS: frozenset[Kind] = frozenset({"function", "method"})
 

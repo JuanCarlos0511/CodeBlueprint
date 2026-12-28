@@ -49,12 +49,12 @@ signatures are written is defined in `tests/fixtures/README.md`.
 
 | Key | Meaning |
 |---|---|
-| `schema_version` | Bumped only on breaking changes (a key renamed or removed). New keys may appear at any time. |
+| `schema_version` | Bumped only on breaking changes (a key renamed or removed). New keys, and new values of `kind`, may appear at any time. |
 | `packages` | Directories with a manifest (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle(.kts)`, `*.csproj`, `pubspec.yaml`), sorted by path. Every file belongs to its nearest one. If the root has no manifest, a package `"."` with no `manifests` collects the files outside any other package. |
 | `frameworks` | Known frameworks among the dependencies that the package's manifests declare. `version` is the declared one without range operators, or `null` when no number is declared (ADR-0008). |
 | `files` | Every file in a supported language, sorted by path, including files with no symbols. |
 | `partial` | `true` when a syntax error, or valid syntax the grammar does not know, may have hidden or misplaced symbols: read the file itself. A one-line error inside a function body does not count, because bodies are not outlined. |
-| `symbols` | Sorted by `line`. Fields as in `Symbol`: `kind` is one of `class`, `interface`, `type`, `enum`, `function`, `method`, `field`. |
+| `symbols` | Sorted by `line`. Fields as in `Symbol`: `kind` is one of `class`, `interface`, `type`, `enum`, `function`, `method`, `field`, `constant`. |
 | `unsupported` | Files in a recognised programming language that has no outline yet, counted per language: in total, and in each package. |
 | `skipped` | Files left out, counted per reason: `vendored`, `generated`, `too_large`, `binary`, `symlink`, `unreadable`. |
 
@@ -88,6 +88,7 @@ apps/web/src/App.tsx
 packages/shared/src/format.ts
   fn formatDate(date: Date, locale = 'es-MX'): string :2-4
   fn pad(n: number, width = 2): string :6
+  const currency = new Intl.NumberFormat(...) :8
 
 ## services/worker (python)
 services/worker/worker.py
@@ -110,10 +111,12 @@ Rules:
 3. **Paths are repository-relative**, even inside a package section, so they can
    be opened as they are. A partial file says so after its path:
    `src/Editor.tsx (partial: syntax errors)`.
-4. **Symbol lines:** functions are prefixed with `fn `; every other kind prints
-   its signature, which for types already starts with the language's keyword
-   (`class`, `struct`, `trait`, `record`...). Then ` :<line>` or
-   ` :<line>-<end_line>` when the declaration spans several lines.
+4. **Symbol lines:** in every language, functions are prefixed with `fn ` and
+   constants with `const `; every other kind prints its signature, which for types
+   already starts with the language's keyword (`class`, `struct`, `trait`,
+   `record`...). Then ` :<line>` or ` :<line>-<end_line>` when the declaration
+   spans several lines. A constant shows its type or what creates it, never its
+   value: `(...)` stands for arguments that are not shown (ADR-0009).
 5. **Nesting is semantic, not positional.** Members are printed indented under
    their container, right after it, even when they are declared elsewhere in
    the file (Go methods, Rust `impl` blocks). Each line keeps its real line

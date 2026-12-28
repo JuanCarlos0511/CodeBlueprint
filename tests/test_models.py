@@ -5,14 +5,12 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import get_args
 
 from codeblueprint.models import (
     KINDS,
     SCHEMA_VERSION,
     FileOutline,
     Framework,
-    Kind,
     Outline,
     Package,
     Symbol,
@@ -40,10 +38,6 @@ def _documented_json() -> dict:
     block = re.search(r"```json\n(.*?)\n```", DOC.read_text(encoding="utf-8"), re.S)
     assert block, "docs/output-format.md has no JSON example"
     return json.loads(block.group(1))
-
-
-def test_kind_literal_and_tuple_agree() -> None:
-    assert get_args(Kind) == KINDS
 
 
 def test_json_matches_the_documented_example() -> None:

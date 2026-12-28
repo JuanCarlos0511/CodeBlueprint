@@ -28,8 +28,8 @@ Compact repository outlines for AI coding agents: every package, file and symbol
 To answer "where is X handled?", a coding agent either reads files until it finds
 out, which spends context on code it does not need, or works from a map of the
 repository. CodeBlueprint produces that map: every package, every file and every
-class, function, method and field, with its signature and the exact lines it
-spans, so the agent can open only the part it needs.
+class, function, method, field and exported constant, with its signature and the
+exact lines it spans, so the agent can open only the part it needs.
 
 v2 exists because the v1 map was unreliable. On the hand-labelled
 [golden fixtures](tests/fixtures/README.md), v1 finds 63% of functions and
@@ -56,6 +56,11 @@ apps/api/src/server.ts
 
 ## apps/mobile (Flutter) · not outlined: dart 1
 
+## packages/shared (typescript)
+packages/shared/src/format.ts
+  fn formatDate(date: Date, locale = 'es-MX'): string :2-4
+  const currency = new Intl.NumberFormat(...) :8
+
 ## services/worker (python)
 services/worker/worker.py
   class Job :6-11
@@ -64,8 +69,10 @@ services/worker/worker.py
 ```
 
 Each symbol ends with the lines it spans, so an agent can read exactly that
-part. What has no outline is counted instead of left out in silence. Full
-specification: [docs/output-format.md](docs/output-format.md).
+part. A constant shows its type or the call that creates it, never its value,
+which could be a password ([ADR-0009](docs/adr/0009-exported-constants.md)). What
+has no outline is counted instead of left out in silence. Full specification:
+[docs/output-format.md](docs/output-format.md).
 
 ## Quick start
 
@@ -152,7 +159,7 @@ reproduce them.
 
 **Accuracy of the new engine.** Compared symbol by symbol with independent parsers
 (`ast` for Python, the TypeScript compiler for TypeScript and JavaScript), it finds
-the same 1,451 symbols in the four public repositories below that use those
+the same 1,611 symbols in the four public repositories below that use those
 languages, with the same signatures and lines, and no others.
 
 **v1 baseline** (the engine being replaced), on the golden fixtures:
@@ -181,9 +188,9 @@ the first release. Tables of v1:
 | Step | Scope | Status |
 |---|---|---|
 | Engine | tree-sitter engine for TypeScript, JavaScript and Python, packages, text and JSON | Done |
-| Continuous integration | The tests run on every pull request | Next |
-| Constants | Exported constants as symbols | Planned |
-| MCP server | `get_overview`, `get_outline` and `find_symbol` for coding agents | Planned |
+| Continuous integration | Tests, style and types are checked on every pull request | Done |
+| Constants | Exported constants as symbols, without their values | Done |
+| MCP server | `get_overview`, `get_outline` and `find_symbol` for coding agents | Next |
 | Evaluation | The same questions with and without the server: right answers, tokens, tool calls | Planned |
 | Release 0.1.0 | PyPI and setup guides for Claude Code, Codex and Gemini CLI | Planned |
 | Later | Go, Java, Rust, C# and Dart; HTTP routes and components | Planned |

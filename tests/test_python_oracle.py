@@ -77,8 +77,28 @@ def test_class_attributes_are_fields_without_their_values() -> None:
     ]
 
 
-def test_module_level_assignments_are_not_symbols() -> None:
-    assert python_symbols("T = TypeVar('T')\nLIMIT: int = 10\n") == []
+def test_module_level_names_are_constants_without_their_values() -> None:
+    source = textwrap.dedent(
+        """
+        LIMIT: int = 10
+        TOKEN = "not-a-real-token"
+        ROUTER = Router.build(TOKEN).freeze()
+        a = b = Router()
+        _private = Router()
+        if __name__ == '__main__':
+            args = parse()
+        else:
+            imported = True
+        """
+    )
+    assert [(s.kind, s.signature) for s in python_symbols(source)] == [
+        ("constant", "LIMIT: int"),
+        ("constant", "TOKEN"),
+        ("constant", "ROUTER = Router.build(...).freeze()"),
+        ("constant", "a"),
+        ("constant", "b"),
+        ("constant", "imported"),
+    ]
 
 
 def test_signature_normalisation() -> None:

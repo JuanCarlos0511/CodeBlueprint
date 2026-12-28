@@ -25,17 +25,44 @@
   "->"? @signature
   return_type: (_)? @signature) @definition.function
 
-; Class attributes. Module-level assignments match too; the engine drops them
-; because a field needs a type around it.
-(assignment
-  left: (identifier) @name @signature
-  ":"? @signature
-  type: (_)? @signature) @definition.field
+; ---------------------------------------------------------------- Variables
 
-; a, b = 1, 2
+; a: A = 1, b = c(...)
+(expression_statement
+  (assignment
+    left: (identifier) @name @signature
+    ":"? @signature
+    type: (_)? @signature
+    right: [
+      (call) @signature.call
+      (parenthesized_expression (call) @signature.call)
+    ]?) @definition.variable)
+
+; Names that share a value: a, b = 1, 2 and a = b = 1
 (assignment
   left: [
+    (identifier) @name @signature
     (pattern_list (identifier) @name @signature)
     (tuple_pattern (identifier) @name @signature)
     (list_pattern (identifier) @name @signature)
-  ]) @definition.field
+  ]) @definition.variable
+
+; Python has no "export": by convention, only names that start with "_" are private.
+((assignment
+  left: [
+    (identifier) @export
+    (pattern_list (identifier) @export)
+    (tuple_pattern (identifier) @export)
+    (list_pattern (identifier) @export)
+  ])
+  (#not-match? @export "^_"))
+
+; if __name__ == "__main__": what it assigns does not exist on import.
+((_
+  condition: (comparison_operator
+    (identifier) @_name
+    "=="
+    (string) @_main)
+  consequence: (block) @scope.block)
+  (#eq? @_name "__name__")
+  (#any-of? @_main "\"__main__\"" "'__main__'"))

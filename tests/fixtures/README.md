@@ -47,7 +47,7 @@ come from real v1 failures (see `docs/PLAN_V2.md`, section 1).
 | Field | Meaning |
 |---|---|
 | `language` | `typescript` (`.ts`, `.tsx`), `javascript` (`.js`, `.mjs`, `.cjs`, `.jsx`), `python`, `go`, `java`, `rust`, `csharp`. |
-| `kind` | `class`, `interface`, `type`, `enum`, `function`, `method`, `field` (`Kind` in `src/codeblueprint/models.py`; `component` and `route` belong to the F2 framework enrichers). |
+| `kind` | `class`, `interface`, `type`, `enum`, `function`, `method`, `field`, `constant` (`Kind` in `src/codeblueprint/models.py`; `component` and `route` belong to the F2 framework enrichers). |
 | `name` | Identifier as written. Constructors use the language's name: `constructor` (TS/JS), `__init__` (Python), the class name (Java, C#). |
 | `container` | Dotted path of enclosing types and TypeScript namespaces (`"UserController.UserDto"`), or `null` at top level. Go methods use the receiver type, Rust methods the `impl` type. Fields always have one. |
 | `line` | 1-based line of the symbol's **name** (not of its decorators or doc comment). |
@@ -82,13 +82,23 @@ it, and the engine tests check that it never precedes `line`.
   | Rust | named struct fields, enum variants |
   | C# | fields, properties, enum members |
 
+- **Constants** (`kind=constant`): module-level variables that another file can
+  import and that do not hold a function, one per name. The name says how they
+  are used, not that the language protects them: `export let` counts too.
+
+  | Language | Constants |
+  |---|---|
+  | TypeScript/JavaScript | variables exported in any form: `export const a`, `export { a }`, `export default a`, `export = a`, `module.exports = a`, `module.exports = { a }`, `exports.b = a` |
+  | Python | assignments, annotated or not, to a name without a leading underscore, except under `if __name__ == "__main__"`, which does not run on import |
+
 - **Namespaces:** a TypeScript `namespace` is not a symbol, but it names the
   container of its members (`Format.Options`). `declare global` and
   `declare module 'x'` blocks are transparent.
 - **Excluded:** anything declared inside a function body (closures, local
-  helpers and classes), callbacks, object-literal members, lambdas, class
-  expressions, functions assigned to properties (`exports.f = ...`,
-  `A.prototype.f = ...`), module-level constants and variables, imports,
+  helpers and classes), callbacks, object-literal members, lambdas and class
+  expressions (a constant that holds one is still a constant), functions assigned
+  to properties (`exports.f = ...`, `A.prototype.f = ...`), module-level
+  variables that are not exported, imports and names that are only re-exported,
   attributes assigned in methods (`self.x = ...`, `this.x = ...`), TS
   constructor parameter properties (they are in the constructor's signature),
   TS call, construct and index signatures and anonymous default exports (they
@@ -124,9 +134,23 @@ The declaration as written, without the body, with these rules:
    (Rust variant). C# properties keep their accessor list (`string Name { get;
    set; }`); several names declared together become one field each
    (`int x, y` → `int x`, `int y`).
-6. Normalise whitespace: comments are dropped and every run of whitespace
-   becomes one space; no space right after `(` or `[` or right before `)`, `]`
-   or `,`; trailing commas right before `)` or `]` or at the end are dropped.
+6. **Constants** are the name and, after it, the first of these that applies:
+   - its type as written: `authOptions: NextAuthOptions`, `TIMEOUT: int`;
+   - what creates it, when the value is a call or a `new` that starts with a
+     name, as written but **with the arguments hidden**:
+     `loginSchema = z.object(...).strict()`, `router = APIRouter(...)`,
+     `sessions = new Map<string, Session>()`. Empty parentheses stay empty, the
+     template of a tag counts as arguments (`Title = styled.h1(...)`), and
+     parentheses around the whole value do not count;
+   - nothing: `siteConfig`.
+
+   No other value is shown, because it may be a secret. For the same reason, a
+   type or a call with a syntax error is not shown either, also in fields. Names
+   that share one value (`a, b = f()`, `a = b = f()`, `const { a, b } = f()`) show
+   only the name.
+7. Normalise whitespace: comments are dropped and every run of whitespace
+   becomes one space; no space right after `(`, `[` or `.`, or right before `)`,
+   `]`, `,` or `.`; trailing commas right before `)` or `]` or at the end are dropped.
    Braces keep their spacing (`{ users }`). String literals are kept verbatim,
    unless they span several lines: a signature is always one line.
 
@@ -134,7 +158,10 @@ The declaration as written, without the body, with these rules:
 
 - Rust `mod` blocks: whether their members get the module as container, like TS
   namespaces. No fixture covers them yet.
-- CommonJS exports (`exports.f = (req, res) => ...`): not symbols yet, so files
-  written that way have empty outlines.
+- Values written directly in a CommonJS export (`exports.f = (req, res) => ...`,
+  `module.exports = { port: 3000 }`): not symbols yet, so files written that way
+  have empty outlines.
+- Go and Rust constants (`const MaxRetries = 3`, `pub const MAX: u32 = 3`): the same
+  idea applies, but no fixture covers them yet. They come with F1.5.
 - Members of object-type aliases (`type Props = { a: string }`): not fields yet.
 - `exported` and `doc` (deferred by ADR-0004).

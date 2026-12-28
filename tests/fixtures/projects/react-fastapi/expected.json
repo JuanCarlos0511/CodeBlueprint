@@ -26,6 +26,7 @@
     "telemetry/app/main.py": {
       "language": "python",
       "symbols": [
+        {"kind": "constant", "name": "app", "container": null, "line": 6, "signature": "app = FastAPI(...)"},
         {"kind": "class", "name": "Event", "container": null, "line": 9, "signature": "class Event(BaseModel)"},
         {"kind": "field", "name": "name", "container": "Event", "line": 10, "signature": "name: str"},
         {"kind": "field", "name": "value", "container": "Event", "line": 11, "signature": "value: float"},

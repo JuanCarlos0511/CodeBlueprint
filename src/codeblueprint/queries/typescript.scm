@@ -97,6 +97,89 @@
       ]))) @definition.function
   (#any-of? @_wrapper "forwardRef" "memo"))
 
+; ---------------------------------------------------------------- Constants
+
+; const a: A = ..., b = new B(...), c = (d(...))
+(variable_declarator
+  name: (identifier) @name @signature
+  "!"? @signature
+  type: (_)? @signature
+  value: [
+    (call_expression) @signature.call
+    (new_expression) @signature.call
+    (parenthesized_expression (call_expression) @signature.call)
+    (parenthesized_expression (new_expression) @signature.call)
+  ]?) @definition.variable
+
+; const { a, b = 1, c: d, e: f = 1, ...g } = h, [i, j = 1, ...k] = l
+(variable_declarator
+  name: [
+    (object_pattern
+      [
+        (shorthand_property_identifier_pattern) @name @signature
+        (object_assignment_pattern
+          left: (shorthand_property_identifier_pattern) @name @signature)
+        (pair_pattern
+          value: [
+            (identifier) @name @signature
+            (assignment_pattern left: (identifier) @name @signature)
+          ])
+        (rest_pattern (identifier) @name @signature)
+      ])
+    (array_pattern
+      [
+        (identifier) @name @signature
+        (assignment_pattern left: (identifier) @name @signature)
+        (rest_pattern (identifier) @name @signature)
+      ])
+  ]) @definition.variable
+
+; export const a = 1; export declare const b: B
+(export_statement
+  declaration: [
+    (lexical_declaration) @export
+    (variable_declaration) @export
+    (ambient_declaration (lexical_declaration) @export)
+    (ambient_declaration (variable_declaration) @export)
+  ])
+
+; export { a, b as c }; but not export { a } from './a'
+(export_statement
+  !source
+  (export_clause
+    (export_specifier
+      name: (_) @export)))
+
+; export default a; export = a
+(export_statement
+  [
+    value: (identifier) @export
+    ("=" (identifier) @export)
+  ])
+
+; module.exports = a; module.exports = { a, b: c }
+((program
+  (expression_statement
+    (assignment_expression
+      left: (_) @_target
+      right: [
+        (identifier) @export
+        (object
+          [
+            (shorthand_property_identifier) @export
+            (pair value: (identifier) @export)
+          ])
+      ])))
+  (#eq? @_target "module.exports"))
+
+; exports.a = b; module.exports.a = b
+((program
+  (expression_statement
+    (assignment_expression
+      left: (_) @_target
+      right: (identifier) @export)))
+  (#match? @_target "^(module\\.)?exports\\.[\\w$]+$"))
+
 ; ---------------------------------------------------------------- Members
 
 (class_body
@@ -183,3 +266,19 @@
 
 (object
   (method_definition) @scope.local)
+
+; Their variables are not exported, even if one that is has the same name.
+[
+  (if_statement)
+  (for_statement)
+  (for_in_statement)
+  (while_statement)
+  (do_statement)
+  (try_statement)
+  (switch_statement)
+  (with_statement)
+  (labeled_statement)
+] @scope.block
+
+(program
+  (statement_block) @scope.block)
