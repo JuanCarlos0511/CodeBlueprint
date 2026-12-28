@@ -125,12 +125,15 @@
         {"kind": "constant", "name": "others", "container": null, "line": 20, "signature": "others"},
         {"kind": "constant", "name": "first", "container": null, "line": 21, "signature": "first"},
         {"kind": "constant", "name": "second", "container": null, "line": 21, "signature": "second"},
-        {"kind": "constant", "name": "attempts", "container": null, "line": 23, "signature": "attempts: number"},
-        {"kind": "constant", "name": "total", "container": null, "line": 24, "signature": "total"},
-        {"kind": "constant", "name": "VERSION", "container": null, "line": 25, "signature": "VERSION: string"},
-        {"kind": "constant", "name": "router", "container": null, "line": 27, "signature": "router = createRouter()"},
-        {"kind": "constant", "name": "store", "container": null, "line": 28, "signature": "store = createStore<Session>()(...)"},
-        {"kind": "constant", "name": "limits", "container": null, "line": 29, "signature": "limits"}
+        {"kind": "constant", "name": "user", "container": null, "line": 22, "signature": "user"},
+        {"kind": "constant", "name": "page", "container": null, "line": 22, "signature": "page"},
+        {"kind": "constant", "name": "size", "container": null, "line": 22, "signature": "size"},
+        {"kind": "constant", "name": "attempts", "container": null, "line": 24, "signature": "attempts: number"},
+        {"kind": "constant", "name": "total", "container": null, "line": 25, "signature": "total"},
+        {"kind": "constant", "name": "VERSION", "container": null, "line": 26, "signature": "VERSION: string"},
+        {"kind": "constant", "name": "router", "container": null, "line": 28, "signature": "router = createRouter()"},
+        {"kind": "constant", "name": "store", "container": null, "line": 29, "signature": "store = createStore<Session>()(...)"},
+        {"kind": "constant", "name": "limits", "container": null, "line": 30, "signature": "limits"}
       ]
     }
   }

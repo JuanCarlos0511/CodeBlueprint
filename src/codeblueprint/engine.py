@@ -7,6 +7,8 @@ captures (ADR-0007):
 ``@definition.<kind>``      a declaration; ``<kind>`` is a ``models.Kind``
 ``@definition.variable``    a constant if the file exports it, a field inside a type
 ``@name``                   its name, which also gives ``Symbol.line``
+``@names``                  instead of ``@name``, a destructuring: every name that it
+                            binds, at any depth, is a declaration of its own
 ``@signature``              a piece of its signature; pieces are joined in source order
 ``@signature.tight``        a piece joined without a space, like the parameters of an
                             arrow function after the variable name
@@ -181,13 +183,21 @@ def _regions(root: Node, query: Query) -> list[_Region]:
     names: set[int] = set()
     for _, captures in sorted(QueryCursor(query).matches(root), key=lambda match: match[0]):
         label = next(c for c in captures if c.startswith(("definition.", "scope.", "export")))
-        name = captures["name"][0] if "name" in captures else None
-        if name is not None:
+        kind, node = label.rpartition(".")[2], captures[label][0]
+        if "names" in captures:
+            found = list(_bound_names(captures["names"][0]))
+        elif "name" in captures:
+            found = captures["name"][:1]
+        else:
+            regions.append(_Region(kind, node, None, captures))
+            continue
+        for name in found:
             made_up = name.start_byte == name.end_byte  # by the parser, to recover from an error
             if made_up or name.start_byte in names:
                 continue
             names.add(name.start_byte)
-        regions.append(_Region(label.rpartition(".")[2], captures[label][0], name, captures))
+            own = {"name": [name], "signature": [name]} if "names" in captures else captures
+            regions.append(_Region(kind, node, name, own))
 
     def position(region: _Region) -> tuple[int, int, int]:
         node, name = region.node, region.name
@@ -195,6 +205,22 @@ def _regions(root: Node, query: Query) -> list[_Region]:
         return node.start_byte, -node.end_byte, name.start_byte if name else -1
 
     return sorted(regions, key=position)
+
+
+def _bound_names(pattern: Node) -> Iterator[Node]:
+    """The names that a destructuring binds: ``a``, ``b`` and ``c`` in ``{ a, x: [b, c = d] }``.
+
+    A query cannot follow patterns inside patterns to any depth. In the grammars, the type
+    of every level contains "pattern", and its ``right`` is a default value.
+    """
+    stack = [pattern]
+    while stack:
+        node = stack.pop()
+        if node.type in {"identifier", "shorthand_property_identifier_pattern"}:
+            yield node
+        elif "pattern" in node.type:
+            default = node.child_by_field_name("right")
+            stack.extend(child for child in node.named_children if child != default)
 
 
 def _structure_lost(root: Node, grammar: Grammar, bodies: list[tuple[int, int]]) -> bool:

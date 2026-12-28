@@ -108,6 +108,9 @@ was shown in 4,013 without the rule about syntax errors and in 37 with it.
 - A tagged template with type arguments (``styled.div<Props>`...` ``) shows only the
   name, or marks the file as `partial`: the grammar (0.23.2, the latest version)
   reads it as a comparison.
+- A query cannot follow patterns nested to any depth (`{ a: { b: [c] } }`), so it marks
+  the whole pattern with `@names` and the engine walks it. It relies on the names of the
+  grammar nodes: the type of every level contains `pattern`.
 - For whoever writes the next query: an alternation directly inside another one loses
   every option but the first, unless it comes last (`[[(a) (b)] (c)]` never matches
   `(b)`), and tree-sitter does not complain. Write the options flat and test each one.

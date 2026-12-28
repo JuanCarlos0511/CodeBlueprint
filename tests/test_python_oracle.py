@@ -101,6 +101,24 @@ def test_module_level_names_are_constants_without_their_values() -> None:
     ]
 
 
+def test_every_name_of_a_nested_target() -> None:
+    names = [s.name for s in python_symbols("a, (b, *c) = d[0], e.f, [g] = h()\n")]
+    assert names == ["a", "b", "c", "g"]
+
+
+def test_statements_after_text_that_is_not_ascii() -> None:
+    """``ast`` counts columns in bytes and ``tokenize`` in characters."""
+    source = "a = 'ñandú 🐍'; b = f('é'); c: int = 1\n"
+    assert [s.signature for s in python_symbols(source)] == ["a", "b = f(...)", "c: int"]
+
+
+def test_arguments_are_also_hidden_inside_an_index() -> None:
+    source = "a = b[c(1, d(2)), e(3).f()][g('secret')].h()\n"
+    assert [s.signature for s in python_symbols(source)] == [
+        "a = b[c(...), e(...).f()][g(...)].h()"
+    ]
+
+
 def test_signature_normalisation() -> None:
     source = textwrap.dedent(
         """

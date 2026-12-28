@@ -39,6 +39,7 @@ def python_symbols(source: str) -> list[ExpectedSymbol]:
     tree = ast.parse(source)
     tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
     at = {tok.start: i for i, tok in enumerate(tokens)}  # (line, col) -> token index
+    lines = source.split("\n")
     symbols: list[ExpectedSymbol] = []
 
     def add(kind: str, name: str, container: str | None, node: ast.AST, signature: str) -> None:
@@ -48,7 +49,8 @@ def python_symbols(source: str) -> list[ExpectedSymbol]:
         statements: list[ast.stmt], container: str | None, in_class: bool, script: bool = False
     ) -> None:
         for node in statements:
-            start = at[(node.lineno, node.col_offset)]
+            before = lines[node.lineno - 1].encode()[: node.col_offset]  # ast counts bytes
+            start = at[(node.lineno, len(before.decode()))]
             if isinstance(node, ast.ClassDef):  # position of the "class" keyword
                 add("class", node.name, container, node, _header(tokens, start, {":"}))
                 inner = f"{container}.{node.name}" if container else node.name
@@ -107,8 +109,7 @@ def _creation(source: str, value: ast.expr) -> str | None:
         if isinstance(node, ast.Attribute):
             base, rest = node.value, f".{node.attr}"
         elif isinstance(node, ast.Subscript):
-            index = ast.get_source_segment(source, node.slice) or ""
-            base, rest = node.value, f"[{' '.join(index.split())}]"
+            base, rest = node.value, f"[{_index(source, node.slice)}]"
         elif isinstance(node, ast.Call):
             base, rest = node.func, "(...)" if node.args or node.keywords else "()"
         else:
@@ -119,10 +120,22 @@ def _creation(source: str, value: ast.expr) -> str | None:
     return text(value) if isinstance(value, ast.Call) else None
 
 
+def _index(source: str, index: ast.expr) -> str:
+    """The text between the brackets of ``a[...]``, with the arguments of its calls hidden."""
+    text = ast.get_source_segment(source, index) or ""
+    for node in ast.walk(index):  # outer calls first: what is inside goes with their arguments
+        if isinstance(node, ast.Call) and (node.args or node.keywords):
+            call, called = (ast.get_source_segment(source, n) or "" for n in (node, node.func))
+            text = text.replace(call, f"{called}(...)")
+    return " ".join(text.split())
+
+
 def _assigned_names(target: ast.expr) -> list[ast.Name]:
-    """Plain names bound by an assignment target (``a``, ``a, b``); not ``self.a``."""
+    """Plain names bound by an assignment target (``a``, ``a, (b, *c)``); not ``self.a``."""
     if isinstance(target, ast.Name):
         return [target]
+    if isinstance(target, ast.Starred):
+        return _assigned_names(target.value)
     if isinstance(target, ast.Tuple | ast.List):
         return [n for elt in target.elts for n in _assigned_names(elt)]
     return []

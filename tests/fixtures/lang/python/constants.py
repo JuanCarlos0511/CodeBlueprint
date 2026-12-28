@@ -26,6 +26,7 @@ settings = (
     .freeze()
 )
 _private = object()
+first, (second, *rest) = COMMANDS
 
 settings.debug = True
 os.environ["TZ"] = "UTC"

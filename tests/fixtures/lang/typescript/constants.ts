@@ -19,6 +19,7 @@ export const client = globalThis.client ?? createClient({ key: API_KEY });
 
 export const { parse, safeParse: check, ...others } = userSchema;
 export const [first, second = 'en'] = LOCALES;
+export const { data: { user }, pages: [page, { size = total }] = [] } = client;
 
 export let attempts: number,
   total = 0;
