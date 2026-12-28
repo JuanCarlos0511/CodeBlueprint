@@ -58,12 +58,18 @@ function symbolsOf(fileName) {
     return start(tokens(node).find((token) => token.kind === kind));
   }
 
-  /** The tokens of a node between two positions, as one normalised line. */
-  function signature(node, from, until) {
-    const kept = tokens(node).filter((t) => start(t) >= from && t.getEnd() <= until);
+  /**
+   * The tokens of a node between two positions, as one normalised line. What is
+   * inside the hidden ranges, such as the arguments of a call, becomes "...".
+   */
+  function signature(node, from, until, hidden = []) {
+    const isHidden = (token) => hidden.some(([a, b]) => start(token) >= a && token.getEnd() <= b);
+    const kept = tokens(node)
+      .filter((t) => start(t) >= from && t.getEnd() <= until)
+      .filter((t, i, all) => !isHidden(t) || !isHidden(all[i - 1]));
     let line = '';
     kept.forEach((token, i) => {
-      const value = textOf(token);
+      const value = isHidden(token) ? '...' : textOf(token);
       const next = kept[i + 1] && textOf(kept[i + 1]);
       if (value === ',' && (next === ')' || next === ']')) return;
       if (i > 0 && kept[i - 1].getEnd() !== start(token)) {
@@ -161,6 +167,14 @@ function symbolsOf(fileName) {
     return name.elements.flatMap((element) => (element.name ? boundNames(element.name) : []));
   }
 
+  /** Where the arguments of every call and "new" under a node are, without the parentheses. */
+  function argumentsUnder(node, found = []) {
+    if (!node) return found;
+    if (node.arguments?.length > 0) found.push([node.arguments.pos, node.arguments.end]);
+    ts.forEachChild(node, (child) => void argumentsUnder(child, found));
+    return found;
+  }
+
   /**
    * A call, a "new" or a tagged template that starts with a name, with its
    * arguments hidden: z.object(...).strict(). Undefined for any other value.
@@ -177,7 +191,8 @@ function symbolsOf(fileName) {
       if (!base) return undefined;
       const access = [Kind.PropertyAccessExpression, Kind.ElementAccessExpression, Kind.NonNullExpression];
       if (access.includes(node.kind)) {
-        return base + signature(node, inner.getEnd(), node.getEnd()); // .name, ?.name, [index], !
+        // .name, ?.name, [index], !
+        return base + signature(node, inner.getEnd(), node.getEnd(), argumentsUnder(node.argumentExpression));
       }
       if (!calls.includes(node.kind)) return undefined;
       const { template, arguments: args } = node;

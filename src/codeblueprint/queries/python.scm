@@ -38,23 +38,29 @@
       (parenthesized_expression (call) @signature.call)
     ]?) @definition.variable)
 
-; Names that share a value: a, b = 1, 2 and a = b = 1
+; Names that share a value: a = b = 1 and a, (b, *c) = d
+(assignment
+  left: (identifier) @name @signature) @definition.variable
+
 (assignment
   left: [
-    (identifier) @name @signature
-    (pattern_list (identifier) @name @signature)
-    (tuple_pattern (identifier) @name @signature)
-    (list_pattern (identifier) @name @signature)
-  ]) @definition.variable
+    (pattern_list)
+    (tuple_pattern)
+    (list_pattern)
+  ] @names) @definition.variable
 
 ; Python has no "export": by convention, only names that start with "_" are private.
-((assignment
-  left: [
-    (identifier) @export
-    (pattern_list (identifier) @export)
-    (tuple_pattern (identifier) @export)
-    (list_pattern (identifier) @export)
-  ])
+; Targets nest, so these match at any depth. Other names that they reach, such as the
+; ones of a loop, do no harm: an export only counts if a variable has that name.
+((assignment left: (identifier) @export)
+  (#not-match? @export "^_"))
+
+([
+  (pattern_list (identifier) @export)
+  (tuple_pattern (identifier) @export)
+  (list_pattern (identifier) @export)
+  (list_splat_pattern (identifier) @export)
+]
   (#not-match? @export "^_"))
 
 ; if __name__ == "__main__": what it assigns does not exist on import.

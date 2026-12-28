@@ -259,6 +259,35 @@ def test_every_name_of_a_destructuring_is_a_constant() -> None:
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
+        ("export const { a: { b, c: [d] } } = f();", ["b", "d"]),
+        ("export const [a, [, { b }]] = f();", ["a", "b"]),
+        ("export const { a: { b } = {}, ...c } = f();", ["b", "c"]),
+        ("const { a: { b }, c: [d] } = f();\nexport { b };", ["b"]),
+        # Default values and computed keys are not names.
+        ("export const { a = b, c: { d = e } = g, [h]: i } = f();", ["a", "d", "i"]),
+        ("export const [a = ({ b }) => b] = f();", ["a"]),
+        # Parameters are not variables.
+        ("export const f = ({ a: { b } }) => b;", ["f({ a: { b } })"]),
+    ],
+)
+def test_nested_destructuring(source: str, expected: list[str]) -> None:
+    assert signatures(source, "a.ts", "typescript") == expected
+
+
+def test_destructuring_deeper_than_the_recursion_limit() -> None:
+    depth = 2 * sys.getrecursionlimit()
+    source = f"export const {'[' * depth}a{']' * depth} = f();"
+    assert signatures(source, "a.ts", "typescript") == ["a"]
+
+
+def test_a_nested_name_spans_its_whole_declaration() -> None:
+    [_, symbol] = extract(b"a, (\n    b,\n) = f(\n    1,\n)\n", "a.py", "python").symbols
+    assert (symbol.name, symbol.line, symbol.end_line) == ("b", 2, 5)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
         ("a = f(x for x in y)", ["a = f(...)"]),
         ("a = f(  # nothing\n)", ["a = f()"]),
         ("a = (f(1))", ["a = f(...)"]),
@@ -266,6 +295,11 @@ def test_every_name_of_a_destructuring_is_a_constant() -> None:
         ("a = f() or 1", ["a"]),
         ("(a, _b) = [c, d] = f()", ["a", "c", "d"]),
         ("_a = b = f()", ["b"]),
+        ("a, (b, [c, _d]) = f()", ["a", "b", "c"]),
+        ("a, *b = c, (*_d, e) = f()", ["a", "b", "c", "e"]),
+        ("a.b, (c[d], e) = f()", ["e"]),
+        ("for a, (b, c) in d: pass", []),
+        ("class A:\n    a, (b, *_c) = f()", ["class A", "a", "b", "_c"]),
         ("class A:\n    a = f()\n    _b: B = f()", ["class A", "a", "_b: B"]),
         ("if __name__ == '__main__':\n    a = 1", []),
         ("if x:\n    a = 1\nelif __name__ == '__main__':\n    b = f()\n    c = 1", ["a"]),
@@ -312,6 +346,7 @@ QUERIES = {
 }
 KNOWN_CAPTURES = {
     "name",
+    "names",
     "signature",
     "signature.tight",
     "signature.parameter",

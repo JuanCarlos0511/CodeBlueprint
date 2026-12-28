@@ -83,8 +83,9 @@ it, and the engine tests check that it never precedes `line`.
   | C# | fields, properties, enum members |
 
 - **Constants** (`kind=constant`): module-level variables that another file can
-  import and that do not hold a function, one per name. The name says how they
-  are used, not that the language protects them: `export let` counts too.
+  import and that do not hold a function, one per name, also when the names are
+  nested (`{ data: { user } }`, `a, (b, *rest)`). The name says how they are used,
+  not that the language protects them: `export let` counts too.
 
   | Language | Constants |
   |---|---|

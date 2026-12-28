@@ -111,28 +111,12 @@
     (parenthesized_expression (new_expression) @signature.call)
   ]?) @definition.variable
 
-; const { a, b = 1, c: d, e: f = 1, ...g } = h, [i, j = 1, ...k] = l
+; const { a, b = 1, c: { d }, ...e } = f, [g, [h]] = i
 (variable_declarator
   name: [
-    (object_pattern
-      [
-        (shorthand_property_identifier_pattern) @name @signature
-        (object_assignment_pattern
-          left: (shorthand_property_identifier_pattern) @name @signature)
-        (pair_pattern
-          value: [
-            (identifier) @name @signature
-            (assignment_pattern left: (identifier) @name @signature)
-          ])
-        (rest_pattern (identifier) @name @signature)
-      ])
-    (array_pattern
-      [
-        (identifier) @name @signature
-        (assignment_pattern left: (identifier) @name @signature)
-        (rest_pattern (identifier) @name @signature)
-      ])
-  ]) @definition.variable
+    (object_pattern)
+    (array_pattern)
+  ] @names) @definition.variable
 
 ; export const a = 1; export declare const b: B
 (export_statement

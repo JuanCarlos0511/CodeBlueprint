@@ -77,9 +77,12 @@
         {"kind": "constant", "name": "COMMANDS", "container": null, "line": 21, "signature": "COMMANDS"},
         {"kind": "constant", "name": "cache", "container": null, "line": 22, "signature": "cache = TTLCache[str, bytes](...)"},
         {"kind": "constant", "name": "settings", "container": null, "line": 23, "signature": "settings = Settings.builder().with_key(...).freeze()"},
-        {"kind": "constant", "name": "FAST", "container": null, "line": 37, "signature": "FAST"},
-        {"kind": "constant", "name": "FAST", "container": null, "line": 39, "signature": "FAST"},
-        {"kind": "function", "name": "main", "container": null, "line": 44, "signature": "main() -> None"}
+        {"kind": "constant", "name": "first", "container": null, "line": 29, "signature": "first"},
+        {"kind": "constant", "name": "second", "container": null, "line": 29, "signature": "second"},
+        {"kind": "constant", "name": "rest", "container": null, "line": 29, "signature": "rest"},
+        {"kind": "constant", "name": "FAST", "container": null, "line": 38, "signature": "FAST"},
+        {"kind": "constant", "name": "FAST", "container": null, "line": 40, "signature": "FAST"},
+        {"kind": "function", "name": "main", "container": null, "line": 45, "signature": "main() -> None"}
       ]
     }
   }
