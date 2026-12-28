@@ -63,10 +63,12 @@ def test_members_of_a_container_declared_elsewhere_are_qualified() -> None:
         symbol("method", "Stop", "Server", 1, 2, "Stop() error"),
         symbol("interface", "Options", "Format", 4, 6, "interface Options"),
         symbol("field", "locale", "Format.Options", 5, 5, "locale: string"),
+        symbol("constant", "cache", "Format", 8, 8, "cache = new Map()"),
     ) == [
         "  Server.Stop() error :1-2",
         "  interface Format.Options :4-6",
         "    locale: string :5",
+        "  const Format.cache = new Map() :8",
     ]
 
 

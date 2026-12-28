@@ -25,3 +25,13 @@ declare module '*.svg' {
 }
 
 declare function legacyInit(selector: string): void;
+
+export namespace Limits {
+  export const upload = 10;
+  const download = 20;
+}
+
+declare module '*.png' {
+  const source: string;
+  export default source;
+}

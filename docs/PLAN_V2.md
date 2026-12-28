@@ -92,7 +92,7 @@ Cambios de fondo respecto a v1:
 
 ### Modelo de datos
 
-> **Actualizado en F1 (contrato):** el modelo vigente está en `src/codeblueprint/models.py` y sus razones en `docs/adr/0004-symbol-model.md`: kinds normalizados más `field`, firma en todos los símbolos (los tipos conservan su palabra clave: `type Server struct`, `trait Shape`), `start_line` pasa a ser `line`, y `exported`/`doc` se posponen. El boceto de abajo queda como referencia histórica.
+> **Actualizado en F1 (contrato):** el modelo vigente está en `src/codeblueprint/models.py` y sus razones en `docs/adr/0004-symbol-model.md`: kinds normalizados más `field` y `constant` (ADR-0009), firma en todos los símbolos (los tipos conservan su palabra clave: `type Server struct`, `trait Shape`), `start_line` pasa a ser `line`, y `exported`/`doc` se posponen. El boceto de abajo queda como referencia histórica.
 
 ```python
 @dataclass(frozen=True)
@@ -232,7 +232,7 @@ Dejar en el repo la evidencia del flujo de trabajo:
 
 > **Orden de trabajo acordado el 22 dic 2026, después de F1.4:**
 > 1. ✅ **CI en cada PR** (adelantado de F4): ruff, pyright y pytest.
-> 2. **F1.4b** Constantes exportadas.
+> 2. ✅ **F1.4b** Constantes exportadas.
 > 3. **F3** Servidor MCP con `get_overview`, `get_outline` y `find_symbol`. `list_routes` llega con F2.
 > 4. **Evaluación:** F1.6 (v2 vs v1, B1 y B2) y B3 con un agente real (adelantado de F5).
 > 5. **Release 0.1** (resto de F4).
@@ -257,9 +257,9 @@ Pasos (un PR cada uno, ramas `f1/...` hacia `v2`):
 - [x] **F1.2 Descubrimiento y registro:** `git ls-files` y, si no hay git, `os.walk` con poda. Límites de tamaño, binarios y generados (`*.min.js`, lockfiles). Registro extensión → lenguaje → (gramática, query); lenguajes sin gramática a `unsupported`. git corre con `core.fsmonitor=false`: un `git ls-files` normal ejecuta el hook del repo (comprobado y cubierto por un test).
 - [x] **F1.3 Motor + queries TS/TSX/JS y Python:** `engine.py` (único módulo que toca tree-sitter) y `queries/<lang>.scm`. La query marca las piezas de la firma y el motor las une (ADR-007); JavaScript usa la gramática TSX (ADR-006); los archivos dudosos llevan `partial` (ADR-005). Pasa sus fixtures y coincide con `ast` en 27,515 de 27,515 símbolos de la biblioteca estándar, y con el compilador de TypeScript en 8,044 de 8,045 en ocho repos.
 - [x] **F1.4 Paquetes y salida:** detección por manifest (ADR-008), renderers de texto y JSON, `codeblueprint scan` pasa a la v2. Los lenguajes con gramática pero sin query (Go, Java, Rust y C# hasta F1.5) cuentan como `unsupported`, y los paquetes sin outline se muestran con su conteo. Presencia sale completa (337 archivos, 20 paquetes) en 0.26 s. El compilador de TypeScript queda como árbitro de B1 (`benchmarks/accuracy.py`).
-- [ ] **F1.4b Constantes exportadas** (PR aparte): nuevo kind `constant` con nombre y tipo, sin valor (`const authOptions: NextAuthOptions`). Hoy los esquemas, clientes de API y configuración no aparecen: 411 en TS/JS y 185 en Python en ocho repos; costaría ~3% más tokens. Las no exportadas quedan fuera.
+- [x] **F1.4b Constantes exportadas:** nuevo kind `constant`, con su tipo (`const authOptions: NextAuthOptions`) o, si no lo tiene escrito, con quién la crea (`const loginSchema = z.object(...)`), y nunca con su valor, porque puede ser una clave (ADR-0009). En TS/JS cuenta toda forma de exportar; en Python, todo nombre sin `_` inicial. Son 667 en ocho repos: +4.6% de tokens, y 45 archivos dejan de salir vacíos. Coincide con los árbitros en las 663 que ellos leen y en las 3,416 de la biblioteca estándar.
 - [ ] **F1.5 Go, Java, Rust y C#** (C# sin `tags.scm` de base). Dart después, cuando se resuelva su gramática (ADR-0002).
-- [ ] **F1.6 Cierre:** benchmark v2 vs v1 y borrar `src/codeblueprint/legacy/`. Volver a medir la v1 sobre los fixtures finales (F1.3 y F1.5 añaden casos; la línea base publicada es la de `429241e`).
+- [ ] **F1.6 Cierre:** benchmark v2 vs v1 y borrar `src/codeblueprint/legacy/`. Volver a medir la v1 sobre los fixtures finales (F1.3, F1.4b y F1.5 añaden casos; la línea base publicada es la de `429241e`). Corregir antes el árbitro de Python: cuenta como cierre un paréntesis suelto dentro de un f-string (`f"a ({b})"`), y falla en 2 de 3,883 archivos.
 
 **Sale cuando:** presencia y tivotreact generan outlines completos y la v2 supera a la v1 en todos los fixtures.
 

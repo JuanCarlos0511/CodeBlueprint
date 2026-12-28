@@ -39,7 +39,8 @@
       "language": "typescript",
       "symbols": [
         {"kind": "function", "name": "formatDate", "container": null, "line": 2, "signature": "formatDate(date: Date, locale = 'es-MX'): string"},
-        {"kind": "function", "name": "pad", "container": null, "line": 6, "signature": "pad(n: number, width = 2): string"}
+        {"kind": "function", "name": "pad", "container": null, "line": 6, "signature": "pad(n: number, width = 2): string"},
+        {"kind": "constant", "name": "currency", "container": null, "line": 8, "signature": "currency = new Intl.NumberFormat(...)"}
       ]
     },
     "services/worker/worker.py": {

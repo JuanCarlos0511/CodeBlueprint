@@ -1,5 +1,5 @@
 {
-  "description": "TypeScript and TSX: NestJS-style service, plain utilities with overloads and arrow functions, React components and wrappers, class and interface members, namespaces and ambient declarations.",
+  "description": "TypeScript and TSX: NestJS-style service, plain utilities with overloads and arrow functions, React components and wrappers, class and interface members, namespaces and ambient declarations, exported constants in every form.",
   "files": {
     "users.service.ts": {
       "language": "typescript",
@@ -35,6 +35,7 @@
         {"kind": "function", "name": "groupBy", "container": null, "line": 10, "signature": "groupBy<T, K extends keyof T>(items: readonly T[], key: K): Map<T[K], T[]>"},
         {"kind": "function", "name": "sleep", "container": null, "line": 23, "signature": "sleep(ms: number): Promise<void>"},
         {"kind": "function", "name": "retry", "container": null, "line": 26, "signature": "retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T>"},
+        {"kind": "constant", "name": "config", "container": null, "line": 41, "signature": "config"},
         {"kind": "function", "name": "createClient", "container": null, "line": 48, "signature": "createClient(baseUrl: string = config.baseUrl)"}
       ]
     },
@@ -88,7 +89,9 @@
         {"kind": "interface", "name": "Window", "container": null, "line": 18, "signature": "interface Window"},
         {"kind": "field", "name": "analytics", "container": "Window", "line": 19, "signature": "analytics: string"},
         {"kind": "function", "name": "load", "container": null, "line": 24, "signature": "load(): string"},
-        {"kind": "function", "name": "legacyInit", "container": null, "line": 27, "signature": "legacyInit(selector: string): void"}
+        {"kind": "function", "name": "legacyInit", "container": null, "line": 27, "signature": "legacyInit(selector: string): void"},
+        {"kind": "constant", "name": "upload", "container": "Limits", "line": 30, "signature": "upload"},
+        {"kind": "constant", "name": "source", "container": null, "line": 35, "signature": "source: string"}
       ]
     },
     "Button.tsx": {
@@ -98,7 +101,36 @@
         {"kind": "function", "name": "Button", "container": null, "line": 10, "signature": "Button({ size = 'sm', ...props }, ref)"},
         {"kind": "function", "name": "Avatar", "container": null, "line": 14, "signature": "Avatar({ url }: { url: string }): JSX.Element"},
         {"kind": "function", "name": "Row", "container": null, "line": 18, "signature": "Row(props, ref)"},
-        {"kind": "function", "name": "Badge", "container": null, "line": 22, "signature": "Badge(props)"}
+        {"kind": "function", "name": "Badge", "container": null, "line": 22, "signature": "Badge(props)"},
+        {"kind": "constant", "name": "MemoButton", "container": null, "line": 24, "signature": "MemoButton = memo(...)"},
+        {"kind": "constant", "name": "Port", "container": null, "line": 26, "signature": "Port = z.preprocess(...)"},
+        {"kind": "constant", "name": "registry", "container": null, "line": 28, "signature": "registry"},
+        {"kind": "constant", "name": "Hidden", "container": null, "line": 37, "signature": "Hidden"}
+      ]
+    },
+    "constants.ts": {
+      "language": "typescript",
+      "symbols": [
+        {"kind": "constant", "name": "MAX_RETRIES", "container": null, "line": 7, "signature": "MAX_RETRIES"},
+        {"kind": "constant", "name": "API_KEY", "container": null, "line": 8, "signature": "API_KEY"},
+        {"kind": "constant", "name": "LOCALES", "container": null, "line": 9, "signature": "LOCALES"},
+        {"kind": "constant", "name": "defaults", "container": null, "line": 10, "signature": "defaults: RequestInit"},
+        {"kind": "constant", "name": "userSchema", "container": null, "line": 12, "signature": "userSchema = z.object(...).strict()"},
+        {"kind": "constant", "name": "sessions", "container": null, "line": 15, "signature": "sessions = new Map<string, Session>()"},
+        {"kind": "constant", "name": "started", "container": null, "line": 16, "signature": "started = Date.now()"},
+        {"kind": "constant", "name": "greeting", "container": null, "line": 17, "signature": "greeting"},
+        {"kind": "constant", "name": "client", "container": null, "line": 18, "signature": "client"},
+        {"kind": "constant", "name": "parse", "container": null, "line": 20, "signature": "parse"},
+        {"kind": "constant", "name": "check", "container": null, "line": 20, "signature": "check"},
+        {"kind": "constant", "name": "others", "container": null, "line": 20, "signature": "others"},
+        {"kind": "constant", "name": "first", "container": null, "line": 21, "signature": "first"},
+        {"kind": "constant", "name": "second", "container": null, "line": 21, "signature": "second"},
+        {"kind": "constant", "name": "attempts", "container": null, "line": 23, "signature": "attempts: number"},
+        {"kind": "constant", "name": "total", "container": null, "line": 24, "signature": "total"},
+        {"kind": "constant", "name": "VERSION", "container": null, "line": 25, "signature": "VERSION: string"},
+        {"kind": "constant", "name": "router", "container": null, "line": 27, "signature": "router = createRouter()"},
+        {"kind": "constant", "name": "store", "container": null, "line": 28, "signature": "store = createStore<Session>()(...)"},
+        {"kind": "constant", "name": "limits", "container": null, "line": 29, "signature": "limits"}
       ]
     }
   }

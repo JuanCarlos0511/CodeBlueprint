@@ -1,9 +1,10 @@
 {
-  "description": "Python: dataclasses, nested classes, Protocol stubs, overloads, local functions and classes, decorators, a docstring that contains code, conditional definitions, class attributes in every form, and unusual headers.",
+  "description": "Python: dataclasses, nested classes, Protocol stubs, overloads, local functions and classes, decorators, a docstring that contains code, conditional definitions, class attributes in every form, unusual headers, and module-level constants.",
   "files": {
     "service.py": {
       "language": "python",
       "symbols": [
+        {"kind": "constant", "name": "T", "container": null, "line": 21, "signature": "T = TypeVar(...)"},
         {"kind": "class", "name": "Role", "container": null, "line": 24, "signature": "class Role(Enum)"},
         {"kind": "field", "name": "ADMIN", "container": "Role", "line": 25, "signature": "ADMIN"},
         {"kind": "field", "name": "MEMBER", "container": "Role", "line": 26, "signature": "MEMBER"},
@@ -28,6 +29,7 @@
         {"kind": "function", "name": "parse_id", "container": null, "line": 85, "signature": "parse_id(value: str | int) -> int"},
         {"kind": "function", "name": "retry", "container": null, "line": 89, "signature": "retry(times: int = 3) -> Callable[[Callable[..., T]], Callable[..., T]]"},
         {"kind": "function", "name": "build_query", "container": null, "line": 100, "signature": "build_query(table: str, filters: dict[str, object] = {\"active\": True}, limit: int = (10)) -> str"},
+        {"kind": "constant", "name": "handler", "container": null, "line": 104, "signature": "handler"},
         {"kind": "function", "name": "dumps", "container": null, "line": 109, "signature": "dumps(obj: object) -> str"},
         {"kind": "function", "name": "dumps", "container": null, "line": 115, "signature": "dumps(obj: object) -> str"}
       ]
@@ -35,6 +37,7 @@
     "routes.py": {
       "language": "python",
       "symbols": [
+        {"kind": "constant", "name": "router", "container": null, "line": 5, "signature": "router = APIRouter(...)"},
         {"kind": "function", "name": "get_db", "container": null, "line": 8, "signature": "get_db()"},
         {"kind": "function", "name": "read_user", "container": null, "line": 16, "signature": "read_user(user_id: int, db=Depends(get_db)) -> dict"},
         {"kind": "function", "name": "create_user", "container": null, "line": 21, "signature": "create_user(payload: dict, db=Depends(get_db)) -> dict"}
@@ -55,7 +58,28 @@
         {"kind": "class", "name": "Config", "container": "Settings", "line": 22, "signature": "class Config"},
         {"kind": "field", "name": "frozen", "container": "Settings.Config", "line": 22, "signature": "frozen"},
         {"kind": "method", "name": "url", "container": "Settings", "line": 24, "signature": "url(self, scheme=\"http\", *, path: str = \"/\") -> str"},
-        {"kind": "function", "name": "make_settings", "container": null, "line": 30, "signature": "make_settings(base: type[Settings] = Settings, labels: tuple[str, ...] = (\"a, b\", \"(c  d\"), /, **overrides: object) -> Settings"}
+        {"kind": "function", "name": "make_settings", "container": null, "line": 30, "signature": "make_settings(base: type[Settings] = Settings, labels: tuple[str, ...] = (\"a, b\", \"(c  d\"), /, **overrides: object) -> Settings"},
+        {"kind": "constant", "name": "TIMEOUT", "container": null, "line": 42, "signature": "TIMEOUT: int"}
+      ]
+    },
+    "constants.py": {
+      "language": "python",
+      "symbols": [
+        {"kind": "constant", "name": "logger", "container": null, "line": 14, "signature": "logger = logging.getLogger(...)"},
+        {"kind": "constant", "name": "API_KEY", "container": null, "line": 15, "signature": "API_KEY"},
+        {"kind": "constant", "name": "TIMEOUT", "container": null, "line": 16, "signature": "TIMEOUT: float"},
+        {"kind": "constant", "name": "region", "container": null, "line": 17, "signature": "region: str"},
+        {"kind": "constant", "name": "HOST", "container": null, "line": 18, "signature": "HOST"},
+        {"kind": "constant", "name": "PORT", "container": null, "line": 18, "signature": "PORT"},
+        {"kind": "constant", "name": "debug", "container": null, "line": 19, "signature": "debug"},
+        {"kind": "constant", "name": "verbose", "container": null, "line": 19, "signature": "verbose"},
+        {"kind": "constant", "name": "ROOT", "container": null, "line": 20, "signature": "ROOT"},
+        {"kind": "constant", "name": "COMMANDS", "container": null, "line": 21, "signature": "COMMANDS"},
+        {"kind": "constant", "name": "cache", "container": null, "line": 22, "signature": "cache = TTLCache[str, bytes](...)"},
+        {"kind": "constant", "name": "settings", "container": null, "line": 23, "signature": "settings = Settings.builder().with_key(...).freeze()"},
+        {"kind": "constant", "name": "FAST", "container": null, "line": 37, "signature": "FAST"},
+        {"kind": "constant", "name": "FAST", "container": null, "line": 39, "signature": "FAST"},
+        {"kind": "function", "name": "main", "container": null, "line": 44, "signature": "main() -> None"}
       ]
     }
   }

@@ -4,3 +4,5 @@ export function formatDate(date: Date, locale = 'es-MX'): string {
 }
 
 export const pad = (n: number, width = 2): string => String(n).padStart(width, '0');
+
+export const currency = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });

@@ -11,7 +11,10 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 
 from codeblueprint import __version__
-from codeblueprint.models import TYPE_KINDS, FileOutline, Outline, Package, Symbol
+from codeblueprint.models import TYPE_KINDS, FileOutline, Kind, Outline, Package, Symbol
+
+# Signatures without a keyword of their own that would be ambiguous alone in a line.
+_PREFIXES: dict[Kind, str] = {"function": "fn ", "constant": "const "}
 
 
 def to_json(outline: Outline) -> str:
@@ -97,9 +100,8 @@ def _symbol_line(symbol: Symbol, qualified: bool) -> str:
     if qualified and symbol.container:
         name = rf"(?<![\w$]){re.escape(symbol.name)}(?![\w$])"
         signature = re.sub(name, lambda _: _dotted(symbol), signature, count=1)
-    prefix = "fn " if symbol.kind == "function" else ""
     end = f"-{symbol.end_line}" if symbol.end_line > symbol.line else ""
-    return f"{prefix}{signature} :{symbol.line}{end}"
+    return f"{_PREFIXES.get(symbol.kind, '')}{signature} :{symbol.line}{end}"
 
 
 def _dotted(symbol: Symbol) -> str:

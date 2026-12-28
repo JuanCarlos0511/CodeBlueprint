@@ -15,6 +15,8 @@ const ts = require('typescript');
 
 const Kind = ts.SyntaxKind;
 const REACT_WRAPPERS = new Set(['forwardRef', 'memo']);
+const NO_SPACE_AFTER = new Set(['(', '[', '.', '?.']);
+const NO_SPACE_BEFORE = new Set([')', ']', ',', '.', '?.']);
 const SCRIPT_KINDS = {
   '.ts': ts.ScriptKind.TS,
   '.mts': ts.ScriptKind.TS,
@@ -64,8 +66,10 @@ function symbolsOf(fileName) {
       const value = textOf(token);
       const next = kept[i + 1] && textOf(kept[i + 1]);
       if (value === ',' && (next === ')' || next === ']')) return;
-      const spaced = i > 0 && kept[i - 1].getEnd() !== start(token);
-      if (spaced && !/[(\[]$/.test(line) && ![')', ']', ','].includes(value)) line += ' ';
+      if (i > 0 && kept[i - 1].getEnd() !== start(token)) {
+        const tight = NO_SPACE_AFTER.has(textOf(kept[i - 1])) || NO_SPACE_BEFORE.has(value);
+        if (!tight) line += ' ';
+      }
       line += value.includes('\n') ? value.split(/\s+/).join(' ') : value;
     });
     return line.replace(/[;,\s]+$/, '');
@@ -128,6 +132,84 @@ function symbolsOf(fileName) {
     return isFunction(value) ? value : undefined;
   }
 
+  /** Names that a block exports apart from their declaration. */
+  function exportedApart(block) {
+    const names = new Set();
+    const add = (node) => node?.kind === Kind.Identifier && names.add(node.text);
+    for (const statement of block.statements) {
+      if (ts.isExportDeclaration(statement) && !statement.moduleSpecifier) {
+        for (const each of statement.exportClause.elements) add(each.propertyName ?? each.name);
+      } else if (ts.isExportAssignment(statement)) {
+        add(statement.expression); // export default a, export = a
+      } else if (ts.isExpressionStatement(statement) && ts.isBinaryExpression(statement.expression)) {
+        const { left, right } = statement.expression;
+        const target = textOf(left);
+        if (/^(module\.)?exports\.[\w$]+$/.test(target)) add(right);
+        if (target !== 'module.exports') continue;
+        add(right);
+        for (const property of right.properties ?? []) {
+          add(ts.isShorthandPropertyAssignment(property) ? property.name : property.initializer);
+        }
+      }
+    }
+    return names;
+  }
+
+  /** The names that a declaration binds: a, or a and b in { a, x: b }. */
+  function boundNames(name) {
+    if (name.kind === Kind.Identifier) return [name];
+    return name.elements.flatMap((element) => (element.name ? boundNames(element.name) : []));
+  }
+
+  /**
+   * A call, a "new" or a tagged template that starts with a name, with its
+   * arguments hidden: z.object(...).strict(). Undefined for any other value.
+   */
+  function creation(value) {
+    while (value?.kind === Kind.ParenthesizedExpression) value = value.expression;
+    const calls = [Kind.CallExpression, Kind.NewExpression, Kind.TaggedTemplateExpression];
+    if (!calls.includes(value?.kind)) return undefined;
+
+    function text(node) {
+      if (node.kind === Kind.Identifier) return node.text;
+      const inner = node.tag ?? node.expression; // what is called or accessed
+      const base = inner && text(inner);
+      if (!base) return undefined;
+      const access = [Kind.PropertyAccessExpression, Kind.ElementAccessExpression, Kind.NonNullExpression];
+      if (access.includes(node.kind)) {
+        return base + signature(node, inner.getEnd(), node.getEnd()); // .name, ?.name, [index], !
+      }
+      if (!calls.includes(node.kind)) return undefined;
+      const { template, arguments: args } = node;
+      const open = template ? start(template) : args ? args.pos - 1 : node.getEnd();
+      const types = signature(node, inner.getEnd(), open); // <State>
+      const hidden = template || args?.length > 0 ? '(...)' : args ? '()' : '';
+      return (ts.isNewExpression(node) ? 'new ' : '') + base + types + hidden;
+    }
+    return text(value);
+  }
+
+  /** Exported variables: the name with its type or with what creates it. */
+  function addConstants(statement, container) {
+    const block = statement.parent;
+    if (!ts.isSourceFile(block) && !ts.isModuleBlock(block)) return; // inside an if, a loop...
+    const inline = statement.modifiers?.some((modifier) => modifier.kind === Kind.ExportKeyword);
+    const apart = exportedApart(block);
+    for (const declaration of statement.declarationList.declarations) {
+      if (heldFunction(declaration.initializer)) continue;
+      for (const name of boundNames(declaration.name)) {
+        if (!inline && !apart.has(name.text)) continue;
+        let line = textOf(name);
+        if (name === declaration.name) {
+          const created = creation(declaration.initializer);
+          if (declaration.type) line = signature(declaration, start(name), declaration.type.getEnd());
+          else if (created) line += ` = ${created}`;
+        }
+        add('constant', textOf(name), start(name), container, line);
+      }
+    }
+  }
+
   function visit(node, container) {
     switch (node.kind) {
       case Kind.ClassDeclaration:
@@ -164,6 +246,7 @@ function symbolsOf(fileName) {
         return;
       }
       default:
+        if (node.kind === Kind.VariableStatement) addConstants(node, container);
         // Blocks, if, try...: look inside. Expressions only hold callbacks.
         if (!ts.isExpression(node)) ts.forEachChild(node, (child) => void visit(child, container));
     }

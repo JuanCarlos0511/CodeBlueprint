@@ -89,12 +89,17 @@ def test_signatures_follow_the_rules(fixture: Fixture) -> None:
             assert re.search(rf"(?<![\w$]){re.escape(sym.name)}(?![\w$])", sig), where
             code = re.sub(r"'[^']*'|\"[^\"]*\"", "''", sig)  # string literals are verbatim
             assert not re.search(r"\s{2,}|\n", code), f"{where}: whitespace not normalised"
-            assert not re.search(r"[(\[] | [)\],]|,[)\]]|,$|;$", code), f"{where}: bracket rule"
+            assert not re.search(r"[(\[] | [)\],]| \.(?!\.)|(?<!\.)\. |,[)\]]|,$|;$", code), (
+                f"{where}: bracket rule"
+            )
             if sym.kind in TYPE_KINDS:
                 assert re.match(rf"{TYPE_KEYWORDS}\b", sig), f"{where}: type keeps its keyword"
             if sym.kind == "field":
                 assert sym.container, f"{where}: a field belongs to a type"
                 assert " = " not in sig, f"{where}: fields drop their initializer"
+            if sym.kind == "constant":
+                rest = sig.removeprefix(sym.name)
+                assert re.fullmatch(r"(: .+| = .*\((\.\.\.)?\))?", rest), f"{where}: shows a value"
 
 
 @pytest.mark.parametrize("fixture", FIXTURES, ids=_ids(FIXTURES))

@@ -5,12 +5,18 @@ lives in ``queries/<language>.scm``, which speaks to the engine through these
 captures (ADR-0007):
 
 ``@definition.<kind>``      a declaration; ``<kind>`` is a ``models.Kind``
+``@definition.variable``    a constant if the file exports it, a field inside a type
 ``@name``                   its name, which also gives ``Symbol.line``
 ``@signature``              a piece of its signature; pieces are joined in source order
 ``@signature.tight``        a piece joined without a space, like the parameters of an
                             arrow function after the variable name
 ``@signature.parameter``    a lone parameter without parentheses; they are added
+``@signature.call``         the call that creates a constant, shown with its arguments
+                            hidden if the constant has no written type
+``@export``                 a name that other files can import, or a declaration whose
+                            variables they can
 ``@scope.local``            a region whose declarations are not outlined
+``@scope.block``            a region whose variables are not outlined
 ``@scope.namespace``        a region whose ``@name`` joins the container of its members
 
 Captures that start with ``_`` only serve predicates. When several patterns
@@ -19,8 +25,8 @@ before general ones.
 
 Queries match at any depth and say nothing about nesting. The engine works it
 out from the byte ranges of the matches: functions are opaque, types and
-namespaces name the container of what they enclose, a function directly inside a
-type is a method, and a field outside a type is not a symbol.
+namespaces name the container of what they enclose, and what is directly inside a
+type is a member: a function is a method there, and a variable, a field.
 """
 
 from __future__ import annotations
@@ -31,6 +37,7 @@ from dataclasses import dataclass
 from functools import cache
 from importlib import import_module, resources
 from importlib.resources.abc import Traversable
+from itertools import islice
 from typing import NamedTuple, cast
 
 from tree_sitter import Language, Node, Parser, Query, QueryCursor
@@ -46,12 +53,15 @@ class Extraction:
     partial: bool  # see FileOutline.partial
 
 
-class _Region(NamedTuple):
-    """What one pattern matched: a declaration or a scope."""
+_MEMBERS = {"function": "method", "variable": "field"}  # what they are inside a type
 
-    kind: str  # a models.Kind, "namespace" or "local"
+
+class _Region(NamedTuple):
+    """What one pattern matched: a declaration, a scope or an export."""
+
+    kind: str  # a models.Kind, "variable", "namespace", "local", "block" or "export"
     node: Node
-    name: Node | None  # only local scopes have none
+    name: Node | None  # only declarations and namespaces have one
     captures: dict[str, list[Node]]
 
 
@@ -85,15 +95,25 @@ def extract(source: bytes, path: str, language: str) -> Extraction:
         raise ValueError(f"no grammar for {language}")
     root = Parser(_language(grammar)).parse(source).root_node
 
+    regions = _regions(root, _query(grammar, spec.query))
+    # Names exported apart from their declaration; the text of a declaration is never a name.
+    exports = {_text(region.node) for region in regions if region.kind == "export"}
+
     symbols: list[Symbol] = []
     containers: list[_Container] = []  # those still open, outermost first
     bodies: list[tuple[int, int]] = []  # byte ranges not outlined: sorted, never overlapping
+    export_end = block_end = 0  # where the last exported declaration and the last block end
 
-    for kind, node, name_node, captures in _regions(root, _query(grammar, spec.query)):
+    for kind, node, name_node, captures in regions:
         if bodies and node.start_byte < bodies[-1][1]:
             continue
-        if name_node is None:
+        if kind == "local":
             bodies.append((node.start_byte, node.end_byte))
+        elif kind == "block":
+            block_end = max(block_end, node.end_byte)
+        elif kind == "export":
+            export_end = node.end_byte
+        if name_node is None:
             continue
 
         while containers and containers[-1].end <= node.start_byte:
@@ -104,12 +124,15 @@ def extract(source: bytes, path: str, language: str) -> Extraction:
         if kind == "namespace" or kind in TYPE_KINDS:
             dotted = f"{container}.{name}" if container else name
             containers.append(_Container(node.end_byte, dotted, kind != "namespace"))
-        if kind == "namespace" or (kind == "field" and not in_type):
+        exported = node.start_byte < export_end or name in exports
+        if in_type:
+            kind = _MEMBERS.get(kind, kind)
+        elif kind == "variable" and exported and node.start_byte >= block_end:
+            kind = "constant"
+        if kind in {"namespace", "variable"}:
             continue
-        if kind == "function" and in_type:
-            kind = "method"
 
-        pieces = _pieces(captures)
+        pieces = _pieces(captures, kind)
         if kind in CALLABLE_KINDS:
             bodies.append((pieces[-1].node.end_byte, node.end_byte))
         symbols.append(
@@ -157,18 +180,19 @@ def _regions(root: Node, query: Query) -> list[_Region]:
     regions: list[_Region] = []
     names: set[int] = set()
     for _, captures in sorted(QueryCursor(query).matches(root), key=lambda match: match[0]):
-        label = next(c for c in captures if c.startswith(("definition.", "scope.")))
+        label = next(c for c in captures if c.startswith(("definition.", "scope.", "export")))
         name = captures["name"][0] if "name" in captures else None
         if name is not None:
             made_up = name.start_byte == name.end_byte  # by the parser, to recover from an error
             if made_up or name.start_byte in names:
                 continue
             names.add(name.start_byte)
-        regions.append(_Region(label.partition(".")[2], captures[label][0], name, captures))
+        regions.append(_Region(label.rpartition(".")[2], captures[label][0], name, captures))
 
     def position(region: _Region) -> tuple[int, int, int]:
-        node = region.node
-        return node.start_byte, -node.end_byte, (region.name or node).start_byte
+        node, name = region.node, region.name
+        # A scope goes before a declaration that fills it.
+        return node.start_byte, -node.end_byte, name.start_byte if name else -1
 
     return sorted(regions, key=position)
 
@@ -194,12 +218,27 @@ def _structure_lost(root: Node, grammar: Grammar, bodies: list[tuple[int, int]])
 # Signatures (rules: tests/fixtures/README.md)                                #
 # --------------------------------------------------------------------------- #
 
+_NO_SPACE_AFTER = {"(", "[", ".", "?."}
+_NO_SPACE_BEFORE = {")", "]", ",", ".", "?.", "()", "(...)"}
 
-def _pieces(captures: dict[str, list[Node]]) -> list[_Piece]:
-    """Captured pieces of the signature, in source order."""
+
+def _pieces(captures: dict[str, list[Node]], kind: str) -> list[_Piece]:
+    """Captured pieces of the signature of a *kind*, in source order."""
     styles = ("signature", "signature.tight", "signature.parameter")
     pieces = [_Piece(node, style) for style in styles for node in captures.get(style, ())]
+    if kind == "constant" and len(pieces) == 1:  # only the name: it has no written type
+        calls = captures.get("signature.call", ())
+        pieces += [_Piece(node, "signature.call") for node in calls if _starts_with_a_name(node)]
+    if kind in {"field", "constant"} and any(piece.node.has_error for piece in pieces):
+        # The parser got lost, so the type or the call could contain the value.
+        return [_Piece(captures["name"][0], "signature")]
     return sorted(pieces, key=lambda piece: piece.node.start_byte)
+
+
+def _starts_with_a_name(call: Node) -> bool:
+    """``z.object(...)`` and ``new Map()`` do; ``"a b".split()`` starts with a value."""
+    first = next((leaf for leaf, _ in _leaves(call) if leaf.type != "new"), None)
+    return first is not None and first.type == "identifier"
 
 
 def _signature(pieces: list[_Piece]) -> str:
@@ -207,9 +246,11 @@ def _signature(pieces: list[_Piece]) -> str:
     tokens: list[tuple[bool, str]] = []  # (space before it, text)
     end = 0
     for node, style in pieces:
-        for i, leaf in enumerate(_leaves(node)):
-            glued = i == 0 and style != "signature"
-            tokens.append((leaf.start_byte > end and not glued, _text(leaf)))
+        if style == "signature.call":
+            tokens.append((True, "="))
+        for i, (leaf, text) in enumerate(_leaves(node, hide_arguments=style == "signature.call")):
+            glued = i == 0 and style in {"signature.tight", "signature.parameter"}
+            tokens.append((leaf.start_byte > end and not glued, text))
             end = leaf.end_byte
         if style == "signature.parameter":
             tokens[-1] = (False, f"({tokens[-1][1]})")
@@ -220,28 +261,33 @@ def _signature(pieces: list[_Piece]) -> str:
         following = tokens[i + 1][1] if i + 1 < len(tokens) else ""
         if token == "," and following in {")", "]"}:
             continue
-        if spaced and out and previous not in {"(", "["} and token not in {")", "]", ","}:
+        if spaced and out and previous not in _NO_SPACE_AFTER and token not in _NO_SPACE_BEFORE:
             out.append(" ")
         out.append(token)
         previous = token
     return "".join(out)
 
 
-def _leaves(node: Node) -> Iterator[Node]:
-    """Tokens under *node* in source order, without comments; a string is one token.
+def _leaves(node: Node, hide_arguments: bool = False) -> Iterator[tuple[Node, str]]:
+    """Tokens under *node* with their text, in source order and without comments; a
+    string is one token, and so are the arguments of a call if they are hidden.
 
     Not recursive: trees can be deeper than Python's recursion limit, because a
     union type nests one level per member.
     """
-    stack = [node]
+    stack = [(node, False)]
     while stack:
-        node = stack.pop()
+        node, hidden = stack.pop()
         if "comment" in node.type or node.type == "line_continuation":
             continue
-        if node.child_count and "string" not in node.type:
-            stack.extend(reversed(node.children))
+        if hidden:
+            first_two = [text for _, text in islice(_leaves(node), 2)]
+            yield node, "()" if first_two == ["(", ")"] else "(...)"
+        elif node.child_count and "string" not in node.type:
+            arguments = node.child_by_field_name("arguments") if hide_arguments else None
+            stack.extend((child, child == arguments) for child in reversed(node.children))
         elif node.end_byte > node.start_byte:
-            yield node
+            yield node, _text(node)
 
 
 def _text(node: Node) -> str:
