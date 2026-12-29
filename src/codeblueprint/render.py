@@ -27,51 +27,60 @@ def to_text(outline: Outline) -> str:
     for file in outline.files:
         files[file.package].append(file)
 
-    lines = [_title(outline)]
+    text = title(outline) + "\n"
     for package in outline.packages:
         if not files[package.path] and not package.unsupported:
             continue  # no source code
-        lines += ["", _heading(package)]
-        for file in files[package.path]:
-            lines.append(file.path + (" (partial: syntax errors)" if file.partial else ""))
-            lines += _symbol_lines(file.symbols)
+        text += f"\n{heading(package)}\n" + "".join(map(file_text, files[package.path]))
+    return text
+
+
+def file_text(file: FileOutline) -> str:
+    lines = [file_heading(file), *(line for _, line in symbol_lines(file.symbols))]
     return "\n".join(lines) + "\n"
 
 
-def _title(outline: Outline) -> str:
-    count = len(outline.files)
-    parts = [outline.root, f"{count} file{'' if count == 1 else 's'}"]
+def file_heading(file: FileOutline) -> str:
+    return file.path + (" (partial: syntax errors)" if file.partial else "")
+
+
+def title(outline: Outline) -> str:
+    parts = [outline.root, plural(len(outline.files), "file")]
     if outline.files:
-        parts.append(_counts(Counter(file.language for file in outline.files)))
+        parts.append(counts(Counter(file.language for file in outline.files)))
     if outline.unsupported:
-        parts.append(f"not outlined: {_counts(outline.unsupported)}")
+        parts.append(f"not outlined: {counts(outline.unsupported)}")
     if outline.skipped:
-        parts.append(f"skipped: {_counts(outline.skipped)}")
+        parts.append(f"skipped: {counts(outline.skipped)}")
     return "# " + " · ".join(parts)
 
 
-def _heading(package: Package) -> str:
+def heading(package: Package) -> str:
     frameworks = (f"{f.name} {f.version}" if f.version else f.name for f in package.frameworks)
     groups = (", ".join(package.languages), ", ".join(frameworks))
     details = " · ".join(group for group in groups if group)
-    heading = f"## {package.path}" + (f" ({details})" if details else "")
+    text = f"## {package.path}" + (f" ({details})" if details else "")
     if package.unsupported:
-        heading += f" · not outlined: {_counts(package.unsupported)}"
-    return heading
+        text += f" · not outlined: {counts(package.unsupported)}"
+    return text
 
 
-def _counts(counts: Mapping[str, int]) -> str:
+def plural(count: int, noun: str) -> str:
+    return f"{count} {noun}{'' if count == 1 else 's'}"
+
+
+def counts(counts: Mapping[str, int]) -> str:
     """``typescript 4, python 1``: the largest first."""
     ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     return ", ".join(f"{name} {count}" for name, count in ordered)
 
 
-def _symbol_lines(symbols: Sequence[Symbol]) -> list[str]:
-    """One line per symbol, members indented under their container."""
+def symbol_lines(symbols: Sequence[Symbol]) -> list[tuple[Symbol, str]]:
+    """Each symbol with its line of text, members indented under their container."""
     declared: defaultdict[str, list[int]] = defaultdict(list)  # dotted path -> its declarations
     for i, symbol in enumerate(symbols):
         if symbol.kind in TYPE_KINDS:
-            declared[_dotted(symbol)].append(i)
+            declared[dotted(symbol)].append(i)
     children: defaultdict[int | None, list[int]] = defaultdict(list)
     for i, symbol in enumerate(symbols):
         children[_parent(symbol, declared.get(symbol.container or "", []), symbols)].append(i)
@@ -80,7 +89,9 @@ def _symbol_lines(symbols: Sequence[Symbol]) -> list[str]:
     pending = [(i, 1) for i in reversed(children[None])]  # a stack: nesting has no limit
     while pending:
         i, depth = pending.pop()
-        lines.append("  " * depth + _symbol_line(symbols[i], qualified=depth == 1))
+        symbol = symbols[i]
+        text = f"{declaration(symbol, qualified=depth == 1)} :{line_range(symbol)}"
+        lines.append((symbol, "  " * depth + text))
         pending += [(child, depth + 1) for child in reversed(children[i])]
     return lines
 
@@ -94,15 +105,20 @@ def _parent(symbol: Symbol, candidates: list[int], symbols: Sequence[Symbol]) ->
     return candidates[0] if candidates else None
 
 
-def _symbol_line(symbol: Symbol, qualified: bool) -> str:
-    """*qualified*: at the top level, where a member needs the name of its container."""
+def declaration(symbol: Symbol, qualified: bool) -> str:
+    """The signature. *qualified*: with the name of its container, for a member that is
+    not printed under it."""
     signature = symbol.signature
     if qualified and symbol.container:
         name = rf"(?<![\w$]){re.escape(symbol.name)}(?![\w$])"
-        signature = re.sub(name, lambda _: _dotted(symbol), signature, count=1)
+        signature = re.sub(name, lambda _: dotted(symbol), signature, count=1)
+    return _PREFIXES.get(symbol.kind, "") + signature
+
+
+def line_range(symbol: Symbol) -> str:
     end = f"-{symbol.end_line}" if symbol.end_line > symbol.line else ""
-    return f"{_PREFIXES.get(symbol.kind, '')}{signature} :{symbol.line}{end}"
+    return f"{symbol.line}{end}"
 
 
-def _dotted(symbol: Symbol) -> str:
+def dotted(symbol: Symbol) -> str:
     return f"{symbol.container}.{symbol.name}" if symbol.container else symbol.name
