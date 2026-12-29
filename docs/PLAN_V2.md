@@ -278,8 +278,8 @@ Pasos (un PR cada uno, ramas `f1/...` hacia `v2`):
 Pasos (un PR cada uno):
 - [x] **F3.1 Contrato:** `docs/mcp-tools.md` y ADR-0010. Un índice barato y luego las partes: en Presencia, 1,672 tokens en vez de 64,889.
 - [x] **F3.2 Lógica:** las tres herramientas como funciones normales en `tools.py`, sin MCP. Los ejemplos del contrato son tests. El costo que anuncia cada línea del índice es el de la respuesta completa, encabezados incluidos.
-- [ ] **F3.3 Servidor:** `codeblueprint mcp` con el SDK oficial y tests con cliente en proceso.
-- [ ] **F3.4 Prueba real:** Claude Code, Codex y Gemini CLI. Comprobar que cada uno arranca el servidor en la carpeta del proyecto.
+- [x] **F3.3 Servidor:** `codeblueprint mcp` con el SDK oficial (`mcp>=2.4,<3`, dependencia obligatoria para que `uvx codeblueprint mcp` funcione sin extras) y tests con cliente en proceso y con el programa real por stdio. Las definiciones de las tres herramientas cuestan unos 600 tokens.
+- [ ] **F3.4 Prueba real:** Claude Code (hecho el 28 dic 2026 en Presencia: respuesta correcta con `get_overview` y `find_symbol`; usó `grep` para los usos, y de ahí sale que `find_symbol` avise siempre de los lenguajes que no busca), Codex y Gemini CLI. Comprobar que cada uno arranca el servidor en la carpeta del proyecto.
 
 **Sale cuando:** los tres clientes responden "¿dónde se maneja X?" sobre Presencia usando el MCP.
 

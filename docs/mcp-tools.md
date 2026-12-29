@@ -127,7 +127,7 @@ Order: the name exactly as written, the same name with other case or `_`, names 
 start with the query, and then the rest. Ties are sorted by path and line.
 
 ```text
-# 2 symbols match "progress"
+# 2 symbols match "progress" · not searched: dart 1
 apps/api/src/server.ts:5-7 interface ProgressParams
 apps/api/src/server.ts:22-27 fn getProgress(request: FastifyRequest<{ Params: ProgressParams }>, reply: FastifyReply): Promise<void>
 ```
@@ -136,14 +136,14 @@ apps/api/src/server.ts:22-27 fn getProgress(request: FastifyRequest<{ Params: Pr
 - The answer stops at `limit` or at 4,000 tokens, but always shows one symbol, and the
   header says how many are shown:
   `# 45 symbols match "user", showing 20`.
-- No match is an answer, not an error: `# 0 symbols match "foo"`. If the repository has
-  languages without an outline, it adds them (`· not searched: dart 132`), because the
-  symbol may be there.
+- No match is an answer, not an error: `# 0 symbols match "foo"`.
+- If the repository has languages without an outline, the header always adds them
+  (`· not searched: dart 132`), because the symbol, or a better match, may be there.
 
 ## Errors
 
 An error is a tool result with `isError: true` and a message that says what to do next,
-so the model can correct itself.
+so the model can correct itself. The SDK writes `Error executing tool <name>: ` before it.
 
 | Case | Message |
 |---|---|
@@ -153,5 +153,8 @@ so the model can correct itself.
 
 A path outside the root gets the first message, the same as one that does not exist, so
 an answer never reveals what is outside.
+
+Any other failure is a bug: the model only sees `Error executing tool <name>`, and the
+details go to stderr.
 
 If ROOT is not a directory, `codeblueprint mcp` ends with code 2, like `scan`.

@@ -170,6 +170,7 @@ def git_ls_files(root: Path) -> list[str] | None:
     try:
         out = subprocess.run(
             ["git", *_GIT_HARDENING, "-C", str(root), *_LS_FILES],
+            stdin=subprocess.DEVNULL,  # in the MCP server, stdin is the conversation
             capture_output=True,
             check=True,
             timeout=60,

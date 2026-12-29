@@ -39,6 +39,16 @@ def _build_parser() -> argparse.ArgumentParser:
     command.add_argument(
         "-o", "--output", metavar="FILE", type=Path, help="write to FILE instead of stdout"
     )
+
+    command = commands.add_parser(
+        "mcp",
+        help="serve outlines to coding agents over MCP",
+        description="MCP server for coding agents, over standard input and output. It is "
+        "started by the agent, not by hand. The repository is only read, never executed.",
+    )
+    command.add_argument(
+        "root", nargs="?", default=".", help="the only directory it can read (default: .)"
+    )
     return parser
 
 
@@ -58,11 +68,25 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_mcp(args: argparse.Namespace) -> int:
+    root = Path(args.root).absolute()
+    if not root.is_dir():
+        print(f"codeblueprint: not a directory: {args.root}", file=sys.stderr)
+        return 2
+    # Imported here: the SDK takes longer to load than a whole scan.
+    from codeblueprint.server import create_server
+
+    create_server(root).run("stdio")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     try:
         if args.command == "scan":
             return _cmd_scan(args)
+        if args.command == "mcp":
+            return _cmd_mcp(args)
     except BrokenPipeError:  # the reader closed the pipe early, as "| head" does
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 1
