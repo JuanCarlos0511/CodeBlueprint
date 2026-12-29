@@ -163,6 +163,8 @@ class Package:
 
 ### Herramientas
 
+> **Actualizado en F3.1 (contrato):** el contrato vigente está en `docs/mcp-tools.md` y sus razones en `docs/adr/0010-index-and-parts.md`: `get_overview` no tiene parámetros y devuelve un índice de partes, `get_outline` devuelve una parte (o su índice si no cabe), no hay globs salvo `/*` al final, `find_symbol` no corrige errores de escritura, y se empieza sin cache. Lo de abajo queda como referencia histórica.
+
 Pocas, con salidas pequeñas y un presupuesto de tokens:
 
 | Herramienta | Parámetros | Devuelve |
@@ -224,6 +226,8 @@ Dejar en el repo la evidencia del flujo de trabajo:
   - 006: JavaScript con la gramática TSX.
   - 007: firmas armadas con las capturas de la query; un solo motor.
   - 008: paquetes y frameworks a partir de los manifests.
+  - 009: constantes exportadas, sin su valor.
+  - 010: respuestas del MCP: primero un índice, luego las partes.
 - PRs pequeños por fase con CI en verde.
 
 ---
@@ -271,8 +275,11 @@ Pasos (un PR cada uno, ramas `f1/...` hacia `v2`):
 **Sale cuando:** las rutas del backend de Presencia y del backend FastAPI de TiVot salen completas y correctas.
 
 ### F3. Servidor MCP (4–5 días)
-- [ ] Las 4 herramientas con presupuesto de tokens, el índice con cache y la restricción a la raíz.
-- [ ] Tests con cliente en proceso y prueba manual en Claude Code, Codex y Gemini CLI.
+Pasos (un PR cada uno):
+- [x] **F3.1 Contrato:** `docs/mcp-tools.md` y ADR-0010. Un índice barato y luego las partes: en Presencia, 1,687 tokens en vez de 64,889 (medido con un prototipo).
+- [ ] **F3.2 Lógica:** las tres herramientas como funciones normales, sin MCP. Los ejemplos del contrato pasan a ser tests.
+- [ ] **F3.3 Servidor:** `codeblueprint mcp` con el SDK oficial y tests con cliente en proceso.
+- [ ] **F3.4 Prueba real:** Claude Code, Codex y Gemini CLI. Comprobar que cada uno arranca el servidor en la carpeta del proyecto.
 
 **Sale cuando:** los tres clientes responden "¿dónde se maneja X?" sobre Presencia usando el MCP.
 
