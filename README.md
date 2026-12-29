@@ -3,8 +3,8 @@
 Compact repository outlines for AI coding agents: every package, file and symbol, with signatures and exact line ranges.
 
 > **Status: pre-alpha.** `codeblueprint scan` already outlines TypeScript,
-> JavaScript and Python repositories. The MCP server and the first release on PyPI
-> come next. Features below are marked **available** or **planned**; see the
+> JavaScript and Python repositories, and `codeblueprint mcp` serves those outlines to
+> coding agents. The first release on PyPI is still to come. Features below are marked **available** or **planned**; see the
 > [Roadmap](#roadmap). The original version, based on regular expressions (v1), is
 > kept under the tag
 > [`legacy-v1`](https://github.com/JuanCarlos0511/CodeBlueprint/tree/legacy-v1).
@@ -87,9 +87,22 @@ uv run codeblueprint scan path/to/your/project -o outline.txt   # or to a file
 uv run codeblueprint scan path/to/your/project --format json
 ```
 
-Planned for the first release (0.1.0): install with `uvx codeblueprint`, and an
-MCP server started with `uvx codeblueprint mcp` for Claude Code, Codex and
-Gemini CLI.
+### MCP server
+
+It gives an agent three tools: `get_overview`, an index of the repository with the cost
+of each part; `get_outline`, the symbols of one part; and `find_symbol`
+([contract](docs/mcp-tools.md)). To add it to Claude Code, run this inside your project,
+with the path of your clone:
+
+```bash
+claude mcp add codeblueprint -- uv run --project /path/to/CodeBlueprint codeblueprint mcp
+```
+
+Use `--project` and not `--directory`, which would serve CodeBlueprint itself: the server
+reads the directory where it starts.
+
+Planned for the first release (0.1.0): install with `uvx codeblueprint`, and setup guides
+for Claude Code, Codex and Gemini CLI.
 
 ## Security model
 
@@ -102,7 +115,7 @@ release.
 | **Never runs repository code** | Files are parsed, never imported, built or executed. When git lists files, repository-configured hooks such as `core.fsmonitor` are disabled (a plain `git ls-files` runs them). |
 | **No network access** | Grammars ship as pinned wheels installed with the package; nothing is downloaded at run time ([ADR-0002](docs/adr/0002-official-grammar-wheels.md)). |
 | **Read-only** | The scanned tree is never written to. `scan -o` writes only the file you name. |
-| **Stays inside the root** | The MCP server will reject paths that leave the allowed root, including through `..` or symlinks. |
+| **Stays inside the root** | The MCP server serves one directory, fixed when it starts. A requested path is only compared with the files found there and never opened, and symbolic links are not followed ([ADR-0010](docs/adr/0010-index-and-parts.md)). |
 
 The benchmark tooling in `benchmarks/` is development-only: it clones public
 repositories, downloads tokenizer data and uses Node.js, and it is not part of the
@@ -146,9 +159,10 @@ Router, FastAPI, React and Flutter first; then Spring, Gin, Django and Actix.
    frameworks it uses. A monorepo is outlined package by package.
 4. **Output:** one data model ([`models.py`](src/codeblueprint/models.py)),
    rendered as text or JSON.
+5. **MCP server:** the same outlines in parts, over standard input and output. An agent
+   sees an index first and asks for the parts it needs.
 
-Planned: an MCP server over the same model, and framework enrichers that add routes
-and components to the symbols.
+Planned: framework enrichers that add routes and components to the symbols.
 
 Design decisions and their alternatives are recorded as ADRs in [docs/adr](docs/adr).
 
@@ -190,8 +204,8 @@ the first release. Tables of v1:
 | Engine | tree-sitter engine for TypeScript, JavaScript and Python, packages, text and JSON | Done |
 | Continuous integration | Tests, style and types are checked on every pull request | Done |
 | Constants | Exported constants as symbols, without their values | Done |
-| MCP server | `get_overview`, `get_outline` and `find_symbol` for coding agents | Next |
-| Evaluation | The same questions with and without the server: right answers, tokens, tool calls | Planned |
+| MCP server | `get_overview`, `get_outline` and `find_symbol` for coding agents | Done; to be tried in each agent |
+| Evaluation | The same questions with and without the server: right answers, tokens, tool calls | Next |
 | Release 0.1.0 | PyPI and setup guides for Claude Code, Codex and Gemini CLI | Planned |
 | Later | Go, Java, Rust, C# and Dart; HTTP routes and components | Planned |
 
@@ -200,7 +214,7 @@ the first release. Tables of v1:
 CodeBlueprint is developed with an AI coding agent (Claude Code) under explicit
 rules, and the evidence lives in the repository: the working rules in
 [CLAUDE.md](CLAUDE.md), contracts written before code
-([output format](docs/output-format.md), [fixtures](tests/fixtures/README.md)),
+([output format](docs/output-format.md), [MCP tools](docs/mcp-tools.md), [fixtures](tests/fixtures/README.md)),
 decisions recorded as [ADRs](docs/adr), and one small pull request per step.
 
 ## Contributing

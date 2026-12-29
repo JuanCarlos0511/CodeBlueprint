@@ -143,7 +143,7 @@ apps/api/src/server.ts:22-27 fn getProgress(request: FastifyRequest<{ Params: Pr
 ## Errors
 
 An error is a tool result with `isError: true` and a message that says what to do next,
-so the model can correct itself.
+so the model can correct itself. The SDK writes `Error executing tool <name>: ` before it.
 
 | Case | Message |
 |---|---|
@@ -153,5 +153,8 @@ so the model can correct itself.
 
 A path outside the root gets the first message, the same as one that does not exist, so
 an answer never reveals what is outside.
+
+Any other failure is a bug: the model only sees `Error executing tool <name>`, and the
+details go to stderr.
 
 If ROOT is not a directory, `codeblueprint mcp` ends with code 2, like `scan`.
