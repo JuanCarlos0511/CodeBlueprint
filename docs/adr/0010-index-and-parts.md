@@ -39,24 +39,25 @@ of the monorepo above grew from 1,118 to 4,014 tokens, over the limit by itself.
 it is first used, which breaks the promise of no network.
 
 **A cache by modification time.** It was in the plan. A scan takes 0.35 s in that monorepo
-and 0.12 s in another of 204 files. A cache adds state and can return old data. It will be
+and 0.12 s in another of 204 files, but 7 s in the largest
+one measured (4,248 files). A cache adds state and can return old data. It will be
 added if the evaluation with an agent shows that it is needed.
 
 **Glob patterns.** `[id]` is a real folder in Next.js and a character class in a glob.
 
 ## Evidence
 
-A throwaway prototype of the index, counted with `o200k_base`:
+The answer of `get_overview`, counted with `o200k_base`:
 
 | Repository | Files | Outline | Index | Parts |
 |---|--:|--:|--:|--:|
-| Private monorepo, TypeScript | 337 | 64,889 | 1,687 | 84 |
-| Private, React and FastAPI | 204 | 27,997 | 554 | 33 |
-| full-stack-fastapi-template | 152 | 20,623 | 369 | 22 |
+| Private monorepo, TypeScript | 337 | 64,889 | 1,672 | 83 |
+| Private, React and FastAPI | 204 | 27,997 | 555 | 33 |
+| full-stack-fastapi-template | 152 | 20,623 | 368 | 22 |
 | taxonomy | 131 | 7,556 | 156 | 9 |
-| Python 3.14 standard library and system packages | 4,248 | 2,260,902 | 3,691 | 225 |
+| Python 3.14 standard library and system packages | 4,248 | 2,260,902 | 3,658 | 225 |
 
-In the first one, 3 of the 84 parts are above the limit by the estimate and need one more
+In the first one, 4 of the 83 parts are above the limit by the estimate and need one more
 call. The final index costs more than the 1,118 tokens of the first prototype because it
 also has the package headings and never mixes two packages.
 
@@ -74,5 +75,6 @@ With version 2.4.1 of the MCP SDK, a tool that returns `str` sends the text twic
   are not extracted. The evaluation will tell if agents need them.
 - Folders with names such as `utils` give little information. This is also something to
   look at in the evaluation.
-- The size of a part in the index and the answer of `get_outline` must use the same
-  estimate, or a part that seems to fit will not.
+- The size of a part in the index is measured on the answer that `get_outline` would give,
+  headings included. Counting only the symbols, a part close to the limit would be
+  announced as one that fits and then be answered with an index.

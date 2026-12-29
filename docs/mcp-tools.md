@@ -41,27 +41,28 @@ then the parts that the agent asks for.
 > get_outline to see its symbols.
 
 No parameters. The answer has the header and the package headings of the text format,
-and one line per part: `<target> · <n> files · ~<tokens> tokens`.
+and one line per part: `<target> · <n> files · ~<tokens> tokens`. The tokens are those of
+the complete answer of `get_outline` for that target, headings included.
 
 ```text
 # acme · 5 files · typescript 3, javascript 1, python 1 · not outlined: dart 1
 
 ## . (javascript)
-scripts · 1 file · ~30 tokens
+scripts · 1 file · ~50 tokens
 
 ## apps/api (typescript · Fastify 4.28.1)
-apps/api · 1 file · ~99 tokens
+apps/api · 1 file · ~128 tokens
 
 ## apps/mobile (Flutter) · not outlined: dart 1
 
 ## apps/web (typescript · React 18.3.1)
-apps/web · 1 file · ~56 tokens
+apps/web · 1 file · ~84 tokens
 
 ## packages/shared (typescript)
-packages/shared · 1 file · ~60 tokens
+packages/shared · 1 file · ~88 tokens
 
 ## services/worker (python)
-services/worker · 1 file · ~61 tokens
+services/worker · 1 file · ~85 tokens
 ```
 
 ### How the parts are made
@@ -69,13 +70,14 @@ services/worker · 1 file · ~61 tokens
 1. Each package starts as one part. A folder that contains another package is always
    split, so no part mixes files of two packages.
 2. A folder of more than 4,000 tokens is split into its subfolders. The files directly
-   inside it become the part `<folder>/*`.
+   inside it become the part `<folder>/*`. A folder without subfolders stays in one line.
 3. The largest folders are split first, and only while the whole index fits in 4,000
    tokens. In a huge repository some parts stay above the limit.
 4. A part above the limit is still a valid target: `get_outline` answers with its index.
 5. Every outlined file is in exactly one part.
 
-If the lines that rule 1 requires do not fit, the index ends with
+If the lines that cannot be avoided do not fit (rule 1, or the first level of a folder
+that was asked for), the index ends with
 `... <n> more parts. Call get_outline with a folder to see its index.`
 
 ## `get_outline`
@@ -98,7 +100,7 @@ The answer depends on what fits:
 |---|---|
 | Fits | The outline: header, package headings, files and symbols |
 | A folder that does not fit | Its index, made with the rules above. The header ends with `· too large (~<n> tokens): ask for a part` |
-| `<folder>/*` that does not fit | The same, with one line per file |
+| `<folder>/*`, or a folder without subfolders, that does not fit | The same, with one line per file |
 | A file that does not fit | Its first symbols, and at the end `... <n> more symbols from line <line>. Read the file from there.` |
 
 An index of files that does not fit ends with
@@ -131,7 +133,8 @@ apps/api/src/server.ts:22-27 fn getProgress(request: FastifyRequest<{ Params: Pr
 ```
 
 - Members are written with their container: `Job.run(self) -> bool`.
-- The answer stops at `limit` or at 4,000 tokens, and the header says so:
+- The answer stops at `limit` or at 4,000 tokens, but always shows one symbol, and the
+  header says how many are shown:
   `# 45 symbols match "user", showing 20`.
 - No match is an answer, not an error: `# 0 symbols match "foo"`. If the repository has
   languages without an outline, it adds them (`· not searched: dart 132`), because the
