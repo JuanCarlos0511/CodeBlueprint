@@ -82,17 +82,19 @@ def find_symbol(root: str | Path, query: str, kind: Kind | None = None, limit: i
 
     verb = "matches" if len(found) == 1 else "match"
     header = f'# {plural(len(found), "symbol")} {verb} "{_printable(" ".join(query.split()))}"'
-    if not found and outline.unsupported:
-        header += f" · not searched: {counts(outline.unsupported)}"
+    # Also when something is found: the best match may be in one of these files.
+    missing = f" · not searched: {counts(outline.unsupported)}" if outline.unsupported else ""
     lines = [
         f"{path}:{line_range(symbol)} {declaration(symbol, qualified=True)}\n"
         for _, path, _, symbol in found[:limit]
     ]
     # At least one, even if its signature alone is over the limit.
-    shown = max(_fitting(lines, MAX_TOKENS - estimate_tokens(header) - 10), min(1, len(lines)))
+    shown = max(
+        _fitting(lines, MAX_TOKENS - estimate_tokens(header + missing) - 10), min(1, len(lines))
+    )
     if shown < len(found):
         header += f", showing {shown}"
-    return header + "\n" + "".join(lines[:shown])
+    return header + missing + "\n" + "".join(lines[:shown])
 
 
 def _rank(symbol: Symbol, query: str) -> int | None:

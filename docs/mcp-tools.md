@@ -127,7 +127,7 @@ Order: the name exactly as written, the same name with other case or `_`, names 
 start with the query, and then the rest. Ties are sorted by path and line.
 
 ```text
-# 2 symbols match "progress"
+# 2 symbols match "progress" · not searched: dart 1
 apps/api/src/server.ts:5-7 interface ProgressParams
 apps/api/src/server.ts:22-27 fn getProgress(request: FastifyRequest<{ Params: ProgressParams }>, reply: FastifyReply): Promise<void>
 ```
@@ -136,9 +136,9 @@ apps/api/src/server.ts:22-27 fn getProgress(request: FastifyRequest<{ Params: Pr
 - The answer stops at `limit` or at 4,000 tokens, but always shows one symbol, and the
   header says how many are shown:
   `# 45 symbols match "user", showing 20`.
-- No match is an answer, not an error: `# 0 symbols match "foo"`. If the repository has
-  languages without an outline, it adds them (`· not searched: dart 132`), because the
-  symbol may be there.
+- No match is an answer, not an error: `# 0 symbols match "foo"`.
+- If the repository has languages without an outline, the header always adds them
+  (`· not searched: dart 132`), because the symbol, or a better match, may be there.
 
 ## Errors
 

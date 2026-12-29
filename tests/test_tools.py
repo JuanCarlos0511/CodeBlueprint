@@ -235,6 +235,9 @@ def test_the_header_says_what_is_not_shown(users: Path, acme: Path) -> None:
     )
     assert find_symbol(users, "getUserById").startswith('# 1 symbol matches "getUserById"\n')
     assert find_symbol(users, "nope") == '# 0 symbols match "nope"\n'
+    assert find_symbol(acme, "progress", limit=1).startswith(
+        '# 2 symbols match "progress", showing 1 · not searched: dart 1\n'
+    )
     assert find_symbol(acme, "nope") == '# 0 symbols match "nope" · not searched: dart 1\n'
 
 
